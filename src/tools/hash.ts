@@ -12,8 +12,9 @@ import {
   formatFileSize,
   type HashAlgorithm,
 } from "@belun-app/tool-engines/file/file-hash-checker";
+import { icon } from "../lib/icons";
 import { el, lang, t } from "../lib/ui";
-import { chipRow, copyButton, note, resultRow, setSiteLink, siteLink, textField } from "../lib/widgets";
+import { chipRow, copyButton, privacyNote, resultRow, setSiteLink, siteLink, textField } from "../lib/widgets";
 
 type Algo = keyof HashResult;
 type Mode = "text" | "file";
@@ -77,7 +78,7 @@ function textPanel(): HTMLElement {
     algos,
     output,
     copy,
-    note(t("hash.note")),
+    privacyNote(t("hash.note")),
   );
 }
 
@@ -86,7 +87,7 @@ function filePanel(): HTMLElement {
   let seq = 0;
 
   const picker = el("input", { type: "file", hidden: "" });
-  const pick = el("button", { class: "btn primary", type: "button" }, t("hash.pick"));
+  const pick = el("button", { class: "btn primary", type: "button" }, icon("file", 18), t("hash.pick"));
   const info = el("p", { class: "file-info", "aria-live": "polite" });
   const progress = el("progress", { max: "100", value: "0", hidden: "", "aria-label": t("hash.reading") });
   const rows = el("div", { class: "rows" });
@@ -112,7 +113,7 @@ function filePanel(): HTMLElement {
     el("label", { class: "label", for: "hash-expected" }, t("hash.expected")),
     expected,
     verdict,
-    note(t("hash.fileNote")),
+    privacyNote(t("hash.fileNote")),
   );
 
   function compare(): void {
@@ -189,6 +190,7 @@ export function renderHash(root: HTMLElement): void {
       file.hidden = mode !== "file";
       setSiteLink(link, PATHS[mode]);
     },
+    "segmented",
   );
   root.append(modes, text, file, link);
 }

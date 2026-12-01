@@ -3,7 +3,7 @@
 // horizontal runs), always black on white with the 4-module quiet zone scanners expect.
 import { generateQrCode } from "@belun-app/tool-engines/utility/qr-code-generator";
 import { el, t } from "../lib/ui";
-import { copyButton, debounce, note, siteLink, textField } from "../lib/widgets";
+import { copyButton, debounce, privacyNote, siteLink, textField } from "../lib/widgets";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const QUIET = 4;
@@ -70,7 +70,7 @@ export function renderQr(root: HTMLElement): void {
     error,
     box,
     copy,
-    note(t("local")),
+    privacyNote(),
     siteLink("utility/qr-code-generator"),
   );
   update();

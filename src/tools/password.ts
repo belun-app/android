@@ -12,8 +12,9 @@ import {
   MIN_PASSWORD_LENGTH,
   type PasswordOptions,
 } from "@belun-app/tool-engines/utility/random-password-generator";
+import { icon } from "../lib/icons";
 import { el, type Key, lang, t } from "../lib/ui";
-import { copyButton, note, siteLink, toggleChip } from "../lib/widgets";
+import { copyButton, privacyNote, siteLink, toggleChip } from "../lib/widgets";
 
 const LABELS: Record<PasswordLabel, Key> = {
   "very-weak": "pw.veryWeak",
@@ -45,7 +46,7 @@ export function renderPassword(root: HTMLElement): void {
   });
   const output = el("output", { class: "digest password", "aria-live": "polite" });
   const strength = el("p", { class: "strength" });
-  const generate = el("button", { class: "btn primary", type: "button" }, t("generate"));
+  const generate = el("button", { class: "btn primary", type: "button" }, icon("refresh", 18), t("generate"));
   // TODO(native): copy with ClipDescription.EXTRA_IS_SENSITIVE so Android 13+ hides the password
   // in the clipboard preview (spec §7.4, BelunDevice plugin); @capacitor/clipboard has no flag.
   const copy = copyButton(() => password);
@@ -96,7 +97,7 @@ export function renderPassword(root: HTMLElement): void {
     output,
     strength,
     el("div", { class: "actions" }, generate, copy),
-    note(t("pw.note")),
+    privacyNote(t("pw.note")),
     siteLink("utility/random-password-generator"),
   );
   make();

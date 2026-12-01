@@ -4,7 +4,7 @@
 import { decodeJwt, type JwtClaim } from "@belun-app/tool-engines/dev/jwt-decoder";
 import { relativeParts } from "@belun-app/tool-engines/dev/timestamp-converter";
 import { el, type Key, lang, locale, t } from "../lib/ui";
-import { debounce, note, resultRow, siteLink, textField } from "../lib/widgets";
+import { debounce, privacyNote, resultRow, siteLink, textField } from "../lib/widgets";
 
 const RU_CLAIMS: Record<string, string> = {
   iss: "Издатель (iss)",
@@ -88,7 +88,7 @@ export function renderJwt(root: HTMLElement): void {
     input,
     status,
     rows,
-    note(t("jwt.note")),
+    privacyNote(t("jwt.note")),
     siteLink("dev/jwt-decoder"),
   );
   update();

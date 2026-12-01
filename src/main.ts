@@ -1,83 +1,95 @@
+// The app shell: one screen at a time inside #app, the bottom bar with three tabs, and the
+// transition between screens. Design notes: docs/design.md.
 import "./styles.css";
+import { toolById } from "./lib/catalog";
+import { icon, type IconName } from "./lib/icons";
+import { type Motion, type Route, routeKey, start, tab, type TabName } from "./lib/router";
+import { applyTheme } from "./lib/theme";
 import { el, type Key, lang, t } from "./lib/ui";
-import { renderCounter } from "./tools/counter";
-import { renderEncode } from "./tools/encode";
-import { renderHash } from "./tools/hash";
-import { renderJson } from "./tools/json";
-import { renderJwt } from "./tools/jwt";
-import { renderPassword } from "./tools/password";
-import { renderQr } from "./tools/qr";
-import { renderTimestamp } from "./tools/timestamp";
-import { renderUnits } from "./tools/units";
-import { renderUuid } from "./tools/uuid";
+import { aboutScreen } from "./screens/about";
+import { customizeScreen } from "./screens/customize";
+import { homeScreen } from "./screens/home";
+import { searchScreen } from "./screens/search";
+import { settingsScreen } from "./screens/settings";
+import { toolScreen } from "./screens/tool";
 
-interface Tool {
-  id: string;
-  /** Keys of the card's title and one-line description in lib/ui.ts. */
-  title: Key;
-  desc: Key;
-  render: (root: HTMLElement) => void;
-}
-
-// The ten v1 utilities of docs/mobile/android-v1-spec.md (site repo), §2.1, in that order.
-const UTILITIES: Tool[] = [
-  { id: "hash", title: "hash.title", desc: "hash.desc", render: renderHash },
-  { id: "password", title: "pw.title", desc: "pw.desc", render: renderPassword },
-  { id: "encode", title: "enc.title", desc: "enc.desc", render: renderEncode },
-  { id: "uuid", title: "uuid.title", desc: "uuid.desc", render: renderUuid },
-  { id: "json", title: "json.title", desc: "json.desc", render: renderJson },
-  { id: "qr", title: "qr.title", desc: "qr.desc", render: renderQr },
-  { id: "counter", title: "cnt.title", desc: "cnt.desc", render: renderCounter },
-  { id: "timestamp", title: "ts.title", desc: "ts.desc", render: renderTimestamp },
-  { id: "units", title: "unit.title", desc: "unit.desc", render: renderUnits },
-  { id: "jwt", title: "jwt.title", desc: "jwt.desc", render: renderJwt },
+const TABS: { name: TabName; label: Key; icon: IconName }[] = [
+  { name: "home", label: "nav.home", icon: "home" },
+  { name: "search", label: "nav.search", icon: "search" },
+  { name: "settings", label: "nav.settings", icon: "settings" },
 ];
 
+const root = document.documentElement;
+root.lang = lang;
+applyTheme();
+
 const app = document.getElementById("app") as HTMLElement;
-document.documentElement.lang = lang;
-
-function home(): void {
-  const list = el("ul", { class: "list" });
-  for (const tool of UTILITIES) {
-    const item = el(
-      "button",
-      { class: "card", type: "button" },
-      el("span", { class: "card-title" }, t(tool.title)),
-      el("span", { class: "card-desc" }, t(tool.desc)),
-    );
-    item.addEventListener("click", () => {
-      location.hash = tool.id;
-    });
-    list.append(el("li", {}, item));
-  }
-  app.replaceChildren(
-    el(
-      "header",
-      { class: "top" },
-      el("h1", {}, t("app.title")),
-      el("p", { class: "tagline" }, t("app.tagline")),
-    ),
-    el("h2", { class: "section" }, t("section.utilities")),
-    list,
-    el("h2", { class: "section" }, t("section.checks")),
-    el("p", { class: "note" }, t("soon")),
+const host = el("div", { class: "screens" });
+const tabbar = el("nav", { class: "tabbar", "aria-label": t("nav.label") });
+const tabButtons = new Map<TabName, HTMLButtonElement>();
+for (const item of TABS) {
+  const btn = el(
+    "button",
+    { class: "tab", type: "button" },
+    el("span", { class: "tab-pill" }, icon(item.icon, 22)),
+    el("span", { class: "tab-label" }, t(item.label)),
   );
+  btn.addEventListener("click", () => tab(item.name));
+  tabButtons.set(item.name, btn);
+  tabbar.append(btn);
+}
+app.append(host, tabbar);
+
+/** Where each screen was scrolled to, so "back" returns to the same place. */
+const scrolls = new Map<string, number>();
+let shownKey = "";
+
+function build(route: Route): { node: HTMLElement; tabName: TabName | null } {
+  if (route.name === "tool") {
+    const tool = toolById(route.id ?? "");
+    if (tool) return { node: toolScreen(tool), tabName: null };
+  }
+  if (route.name === "search") return { node: searchScreen(), tabName: "search" };
+  if (route.name === "settings") return { node: settingsScreen(), tabName: "settings" };
+  if (route.name === "customize") return { node: customizeScreen(), tabName: null };
+  if (route.name === "about") return { node: aboutScreen(), tabName: null };
+  return { node: homeScreen(), tabName: "home" }; // also an unknown tool id
 }
 
-function open(tool: Tool): void {
-  const back = el("button", { class: "back", type: "button", "aria-label": t("back") }, "←");
-  back.addEventListener("click", () => history.back());
-  const body = el("main", { class: "tool" });
-  app.replaceChildren(el("header", { class: "bar" }, back, el("h1", {}, t(tool.title))), body);
-  tool.render(body);
+function render(route: Route, motion: Motion): void {
+  if (shownKey) scrolls.set(shownKey, window.scrollY);
+  shownKey = routeKey(route);
+
+  const { node, tabName } = build(route);
+  if (motion !== "none") node.classList.add(`enter-${motion}`);
+  host.replaceChildren(node);
+
+  tabbar.hidden = tabName === null;
+  for (const [name, btn] of tabButtons) {
+    if (name === tabName) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
+  }
+
+  window.scrollTo(0, motion === "back" ? (scrolls.get(shownKey) ?? 0) : 0);
+
+  // Going forward into Search puts the cursor in the field (this runs inside the tap, so the
+  // keyboard opens). Otherwise focus moves to the new screen, so a screen reader starts from
+  // its top; coming back to Search does not reopen the keyboard.
+  const wanted = motion === "back" ? null : node.querySelector<HTMLElement>("[data-autofocus]");
+  (wanted ?? node).focus({ preventScroll: true });
 }
 
-function route(): void {
-  const tool = UTILITIES.find((x) => x.id === location.hash.slice(1));
-  if (tool) open(tool);
-  else home();
-  window.scrollTo(0, 0);
-}
+// The bottom bar would sit on top of the keyboard and take a third of what is left of the
+// screen, so it is hidden while the keyboard is open (the window gets much shorter).
+let fullHeight = window.innerHeight;
+let lastWidth = window.innerWidth;
+window.addEventListener("resize", () => {
+  if (window.innerWidth !== lastWidth) {
+    lastWidth = window.innerWidth; // rotated: measure again
+    fullHeight = window.innerHeight;
+  }
+  fullHeight = Math.max(fullHeight, window.innerHeight);
+  root.classList.toggle("kb", window.innerHeight < fullHeight - 120);
+});
 
-window.addEventListener("hashchange", route);
-route();
+start(render);

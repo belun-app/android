@@ -1,0 +1,139 @@
+// Tool search for short queries typed on a phone. Every word of the query must match a word of
+// the tool: its title, description (both in English and Russian, whatever the app language is)
+// or its extra keywords. A word matches exactly, as a prefix ("sha" finds SHA-256), inside a
+// word ("code" finds "qrcode"), or with a typo or two ("pasword", "пороль"). When nothing is
+// found, the query is retried as if typed in the other keyboard layout ("[ti" is "хеш").
+import { orderedTools, type Tool } from "./catalog";
+import { textIn } from "./ui";
+
+interface Entry {
+  tool: Tool;
+  titleWords: string[];
+  otherWords: string[];
+}
+
+/** Lower case, "ё" as "е", everything except letters and digits becomes a space. */
+function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[^a-z0-9а-я]+/g, " ")
+    .trim();
+}
+
+/** Words of a text, plus the glued form of hyphenated ones ("sha-256" also gives "sha256"). */
+function wordsOf(text: string): string[] {
+  const glued = (text.toLowerCase().match(/[a-zа-яё0-9]+(?:-[a-zа-яё0-9]+)+/g) ?? []).map((w) =>
+    normalize(w).replace(/ /g, ""),
+  );
+  const plain = normalize(text).split(" ");
+  return [...new Set([...plain, ...glued])].filter((w) => w && !STOP_WORDS.has(w));
+}
+
+/** Words that are in almost every description and would match any short query. */
+const STOP_WORDS = new Set("a an and at from of or the to в для до за и из или на от по с".split(" "));
+
+let index: Entry[] | null = null;
+
+function entries(): Entry[] {
+  index ??= orderedTools().map((tool) => ({
+    tool,
+    titleWords: wordsOf(`${textIn("en", tool.title)} ${textIn("ru", tool.title)}`),
+    otherWords: wordsOf(`${textIn("en", tool.desc)} ${textIn("ru", tool.desc)} ${tool.keywords}`),
+  }));
+  return index;
+}
+
+/** Edit distance with swaps of neighbouring letters counted as one typo; stops caring past `max`. */
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let best = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        best = Math.min(best, prev2[j - 2] + 1);
+      }
+      row.push(best);
+    }
+    prev2 = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+/** How well a query word matches one word of a tool: 0 is no match, 100 is the same word. */
+function wordScore(token: string, word: string): number {
+  if (word === token) return 100;
+  if (word.startsWith(token)) return 70 + Math.round((token.length / word.length) * 20);
+  if (token.length >= 3 && word.includes(token)) return 50;
+  if (token.length < 4 || word.length < 4 || token[0] !== word[0]) return 0;
+  // typos: compare with the beginning of the word, so an unfinished word with a typo still matches
+  const max = token.length >= 8 ? 2 : 1;
+  let best = max + 1;
+  for (const size of [token.length - 1, token.length, token.length + 1]) {
+    if (size > word.length) break;
+    best = Math.min(best, distance(token, word.slice(0, size), max));
+  }
+  return best <= max ? 40 - best * 10 : 0;
+}
+
+function tokenScore(token: string, entry: Entry): number {
+  let best = 0;
+  for (const w of entry.titleWords) best = Math.max(best, wordScore(token, w) * 1.5);
+  for (const w of entry.otherWords) best = Math.max(best, wordScore(token, w));
+  return best;
+}
+
+function run(query: string): Tool[] {
+  const tokens = normalize(query).split(" ").filter(Boolean);
+  // "sha-256" typed with a hyphen should also work as one word
+  const glued = normalize(query.replace(/-/g, "")).split(" ").filter(Boolean);
+  if (tokens.length === 0) return [];
+  const scored: { tool: Tool; score: number; at: number }[] = [];
+  entries().forEach((entry, at) => {
+    let total = 0;
+    for (const set of [tokens, glued]) {
+      let sum = 0;
+      for (const token of set) {
+        const s = tokenScore(token, entry);
+        if (s === 0) {
+          sum = 0;
+          break;
+        }
+        sum += s;
+      }
+      total = Math.max(total, sum / set.length);
+    }
+    if (total > 0) scored.push({ tool: entry.tool, score: total, at });
+  });
+  return scored.sort((a, b) => b.score - a.score || a.at - b.at).map((x) => x.tool);
+}
+
+const EN_KEYS = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
+const RU_KEYS = "йцукенгшщзхъфывапролджэячсмитьбюё";
+
+/** The same keys pressed in the other layout: "[ti" becomes "хеш", "зфыы" becomes "pass". */
+function otherLayout(query: string): string {
+  let out = "";
+  for (const ch of query.toLowerCase()) {
+    const en = EN_KEYS.indexOf(ch);
+    const ru = RU_KEYS.indexOf(ch);
+    out += en >= 0 ? RU_KEYS[en] : ru >= 0 ? EN_KEYS[ru] : ch;
+  }
+  return out;
+}
+
+/** Tools matching the query, best first. An empty query gives an empty list. */
+export function searchTools(query: string): Tool[] {
+  const found = run(query);
+  // "[", ";", "," and the like are letters in the Russian layout: a query with them was most
+  // likely typed in the wrong layout, so that reading goes first
+  const layoutFirst = /[[\];',.`]/.test(query);
+  if (found.length > 0 && !layoutFirst) return found;
+  const swapped = run(otherLayout(query));
+  return swapped.length > 0 ? swapped : found;
+}

@@ -9,7 +9,7 @@ import {
   type JsonErrorCode,
 } from "@belun-app/tool-engines/dev/json-formatter";
 import { el, lang, t } from "../lib/ui";
-import { chipRow, copyButton, debounce, note, siteLink, textField } from "../lib/widgets";
+import { chipRow, copyButton, debounce, privacyNote, siteLink, textField } from "../lib/widgets";
 
 type Mode = "format" | "minify" | "validate";
 
@@ -117,7 +117,7 @@ export function renderJson(root: HTMLElement): void {
     excerpt,
     output,
     copy,
-    note(t("local")),
+    privacyNote(),
     siteLink("dev/json-formatter"),
   );
   update();

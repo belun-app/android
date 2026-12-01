@@ -1,4 +1,6 @@
-// Tiny DOM helper and EN/RU strings. The app follows the phone's language.
+// Tiny DOM helper and EN/RU strings. The app follows the phone's language unless another one is
+// chosen in Settings.
+import { prefs } from "./prefs";
 
 type Attrs = Record<string, string>;
 
@@ -17,10 +19,91 @@ const STRINGS = {
   en: {
     "app.title": "Belun Tools",
     "app.tagline": "Offline tools. No ads, no account.",
-    "section.utilities": "Utilities",
-    "section.checks": "Phone checks",
-    soon: "Coming soon",
     back: "Back",
+    opensBrowser: "opens in the browser",
+
+    "nav.label": "Main navigation",
+    "nav.home": "Home",
+    "nav.search": "Search",
+    "nav.settings": "Settings",
+
+    "home.search": "Search tools",
+    "home.filter": "Categories",
+    "home.all": "All",
+    "home.allTools": "All tools",
+    "home.favourites": "Favourites",
+    "home.customize": "Customise",
+    "home.hidden": "Hidden tools: {n}",
+    "home.emptyTitle": "Home is empty",
+    "home.emptyText": "All tools are hidden. Turn some back on, or open any tool through search.",
+
+    "cat.dev": "Developer",
+    "cat.utility": "Utility",
+    "cat.text": "Text",
+    "cat.convert": "Converters",
+
+    "search.placeholder": "Name or keyword: sha, qr, base64",
+    "search.clear": "Clear the search",
+    "search.recent": "Recent",
+    "search.count": "Found: {n}",
+    "search.none": "Nothing found for “{q}”",
+    "search.noneHint": "Try a shorter word, for example “hash”, “json” or “qr”.",
+    "search.hidden": "hidden",
+
+    "fav.add": "Add to favourites",
+    "fav.remove": "Remove from favourites",
+    "fav.added": "Added to favourites",
+    "fav.removed": "Removed from favourites",
+
+    "settings.title": "Settings",
+    "settings.home": "Home screen",
+    "settings.customize": "Customise Home",
+    "settings.customizeDesc": "Favourites, order and hidden tools",
+    "settings.layout": "Tool cards",
+    "layout.grid": "Grid",
+    "layout.list": "List",
+    "settings.appearance": "Appearance",
+    "settings.theme": "Theme",
+    "theme.system": "System",
+    "theme.light": "Light",
+    "theme.dark": "Dark",
+    "settings.lang": "Language",
+    "lang.system": "System",
+    "settings.app": "App",
+    "settings.about": "About",
+    "settings.report": "Report a problem",
+    "settings.reportDesc": "Opens your mail app: hello@belun.app",
+
+    "customize.title": "Customise Home",
+    "customize.intro": "Choose what Home shows and in what order. Hidden tools stay in search.",
+    "customize.show": "Show on Home: {name}",
+    "customize.fav": "Favourite",
+    "customize.up": "Move up: {name}",
+    "customize.down": "Move down: {name}",
+    "customize.reset": "Reset Home",
+    "customize.resetConfirm": "Tap again to reset",
+    "customize.resetDone": "Home is back to default",
+
+    "about.title": "About",
+    "about.version": "Version {v}",
+    "about.lead":
+      "Small tools from belun.app that work right on the phone: hashes, passwords, encoders, QR codes and converters.",
+    "about.offlineTitle": "No internet permission",
+    "about.offlineText": "The app cannot go online, so what you type stays on this phone.",
+    "about.freeTitle": "No ads, no account",
+    "about.freeText": "Free, with no sign-up and no trackers.",
+    "about.enginesTitle": "Same code as the site",
+    "about.enginesText": "The calculations come from the open-source package @belun-app/tool-engines.",
+    "about.nextTitle": "Next: phone checks",
+    "about.nextText": "Tests of the screen, touch, speakers, sensors and battery are planned for a later version.",
+    "about.links": "Links",
+    "about.siteDesc": "All tools on the site",
+    "about.privacy": "Privacy policy",
+    "about.source": "Source code",
+    "about.emailDesc": "Questions and bug reports",
+    "about.linksNote": "Links open in your browser or mail app.",
+    "about.footer": "© {y} belun.app · MIT licence",
+
     copy: "Copy",
     copied: "Copied",
     copyAll: "Copy all",
@@ -186,10 +269,93 @@ const STRINGS = {
   ru: {
     "app.title": "Belun Tools",
     "app.tagline": "Инструменты без интернета, рекламы и аккаунта.",
-    "section.utilities": "Утилиты",
-    "section.checks": "Проверка телефона",
-    soon: "Скоро",
     back: "Назад",
+    opensBrowser: "откроется в браузере",
+
+    "nav.label": "Основная навигация",
+    "nav.home": "Главная",
+    "nav.search": "Поиск",
+    "nav.settings": "Настройки",
+
+    "home.search": "Поиск инструментов",
+    "home.filter": "Категории",
+    "home.all": "Все",
+    "home.allTools": "Все инструменты",
+    "home.favourites": "Избранное",
+    "home.customize": "Настроить",
+    "home.hidden": "Скрытых инструментов: {n}",
+    "home.emptyTitle": "На главной пусто",
+    "home.emptyText": "Все инструменты скрыты. Включите нужные или откройте любой через поиск.",
+
+    "cat.dev": "Разработчику",
+    "cat.utility": "Утилиты",
+    "cat.text": "Текст",
+    "cat.convert": "Конвертеры",
+
+    "search.placeholder": "Название или слово: хеш, qr, пароль",
+    "search.clear": "Очистить поиск",
+    "search.recent": "Недавние",
+    "search.count": "Найдено: {n}",
+    "search.none": "По запросу «{q}» ничего не найдено",
+    "search.noneHint": "Попробуйте слово покороче, например «хеш», «json» или «qr».",
+    "search.hidden": "скрыт",
+
+    "fav.add": "Добавить в избранное",
+    "fav.remove": "Убрать из избранного",
+    "fav.added": "Добавлено в избранное",
+    "fav.removed": "Убрано из избранного",
+
+    "settings.title": "Настройки",
+    "settings.home": "Главный экран",
+    "settings.customize": "Настроить главную",
+    "settings.customizeDesc": "Избранное, порядок и скрытые инструменты",
+    "settings.layout": "Вид карточек",
+    "layout.grid": "Плитка",
+    "layout.list": "Список",
+    "settings.appearance": "Оформление",
+    "settings.theme": "Тема",
+    "theme.system": "Системная",
+    "theme.light": "Светлая",
+    "theme.dark": "Тёмная",
+    "settings.lang": "Язык",
+    "lang.system": "Системный",
+    "settings.app": "Приложение",
+    "settings.about": "О приложении",
+    "settings.report": "Сообщить о проблеме",
+    "settings.reportDesc": "Откроется почта: hello@belun.app",
+
+    "customize.title": "Настройка главной",
+    "customize.intro":
+      "Выберите, что показывать на главной и в каком порядке. Скрытые инструменты остаются в поиске.",
+    "customize.show": "Показывать на главной: {name}",
+    "customize.fav": "Избранное",
+    "customize.up": "Поднять выше: {name}",
+    "customize.down": "Опустить ниже: {name}",
+    "customize.reset": "Сбросить главную",
+    "customize.resetConfirm": "Нажмите ещё раз для сброса",
+    "customize.resetDone": "Главная возвращена к исходному виду",
+
+    "about.title": "О приложении",
+    "about.version": "Версия {v}",
+    "about.lead":
+      "Небольшие инструменты belun.app, которые работают прямо на телефоне: хеши, пароли, кодировщики, QR-коды и конвертеры.",
+    "about.offlineTitle": "Нет разрешения на интернет",
+    "about.offlineText": "Приложение не может выйти в сеть, поэтому всё введённое остаётся на телефоне.",
+    "about.freeTitle": "Без рекламы и аккаунта",
+    "about.freeText": "Бесплатно, без регистрации и трекеров.",
+    "about.enginesTitle": "Тот же код, что на сайте",
+    "about.enginesText": "Расчёты выполняет открытый пакет @belun-app/tool-engines.",
+    "about.nextTitle": "Дальше: проверка телефона",
+    "about.nextText":
+      "Тесты экрана, касаний, динамиков, датчиков и батареи появятся в одной из следующих версий.",
+    "about.links": "Ссылки",
+    "about.siteDesc": "Все инструменты на сайте",
+    "about.privacy": "Политика конфиденциальности",
+    "about.source": "Исходный код",
+    "about.emailDesc": "Вопросы и сообщения об ошибках",
+    "about.linksNote": "Ссылки открываются в браузере или почтовом приложении.",
+    "about.footer": "© {y} belun.app · лицензия MIT",
+
     copy: "Копировать",
     copied: "Скопировано",
     copyAll: "Копировать все",
@@ -358,12 +524,24 @@ const STRINGS = {
 
 export type Key = keyof (typeof STRINGS)["en"];
 
-export const lang: keyof typeof STRINGS = navigator.language.toLowerCase().startsWith("ru")
+const systemLang: keyof typeof STRINGS = (navigator.language || "en").toLowerCase().startsWith("ru")
   ? "ru"
   : "en";
 
-/** BCP 47 locale for numbers and dates: the phone's own, so 1,5 and 01.12.2026 follow it. */
-export const locale: string = navigator.language || (lang === "ru" ? "ru-RU" : "en-US");
+/** The app language: the one chosen in Settings, otherwise the phone's. Fixed until reload. */
+export const lang: keyof typeof STRINGS = prefs.lang === "system" ? systemLang : prefs.lang;
+
+/**
+ * BCP 47 locale for numbers and dates: the phone's own, so 1,5 and 01.12.2026 follow it. When
+ * the app language was switched away from the phone's, the numbers follow the app language.
+ */
+export const locale: string =
+  lang === systemLang && navigator.language ? navigator.language : lang === "ru" ? "ru-RU" : "en-US";
+
+/** A string in a given language, whatever the app language is (the search index needs both). */
+export function textIn(language: keyof typeof STRINGS, key: Key): string {
+  return STRINGS[language][key];
+}
 
 /** A string in the app language; `{name}` placeholders are filled from `vars`. */
 export function t(key: Key, vars?: Record<string, string | number>): string {

@@ -8,8 +8,9 @@ import {
   type UnitCategory,
   type UnitDef,
 } from "@belun-app/tool-engines/convert/unit-converter";
+import { icon } from "../lib/icons";
 import { el, type Key, lang, locale, t } from "../lib/ui";
-import { chipRow, copyButton, note, siteLink } from "../lib/widgets";
+import { chipRow, copyButton, privacyNote, siteLink } from "../lib/widgets";
 
 const RU_LABELS: Record<string, string> = {
   mm: "Миллиметры (мм)",
@@ -81,7 +82,7 @@ export function renderUnits(root: HTMLElement): void {
   });
   const from = el("select", { id: "unit-from", class: "field" });
   const to = el("select", { id: "unit-to", class: "field" });
-  const swap = el("button", { class: "btn icon", type: "button", "aria-label": t("unit.swap") }, "⇅");
+  const swap = el("button", { class: "btn icon", type: "button", "aria-label": t("unit.swap") }, icon("swap"));
   const result = el("output", { class: "big", "aria-live": "polite" });
   const error = el("p", { class: "verdict bad", "aria-live": "polite" });
   const copy = copyButton(() => shown, t("copy"), "btn primary");
@@ -143,7 +144,7 @@ export function renderUnits(root: HTMLElement): void {
     error,
     result,
     copy,
-    note(t("local")),
+    privacyNote(),
     siteLink("convert/unit-converter"),
   );
   fill();

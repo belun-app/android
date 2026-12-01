@@ -8,7 +8,7 @@ import {
   type TimestampResult,
 } from "@belun-app/tool-engines/dev/timestamp-converter";
 import { el, locale, t } from "../lib/ui";
-import { chipRow, note, resultRow, siteLink } from "../lib/widgets";
+import { chipRow, privacyNote, resultRow, siteLink } from "../lib/widgets";
 
 type Zone = "local" | "utc";
 
@@ -101,6 +101,7 @@ export function renderTimestamp(root: HTMLElement): void {
       zone = id;
       fromDate();
     },
+    "segmented",
   );
 
   stamp.addEventListener("input", fromStamp);
@@ -121,7 +122,7 @@ export function renderTimestamp(root: HTMLElement): void {
     zones,
     dateError,
     dateRows,
-    note(t("local")),
+    privacyNote(),
     siteLink("dev/timestamp-converter"),
   );
   setNow();

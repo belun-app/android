@@ -1,8 +1,9 @@
 // UUID generator on the engine of https://belun.app/dev/uuid-generator/: version 4 only (the
 // engine makes RFC 9562 v4 from crypto.getRandomValues), 1 to MAX_UUIDS at a time.
 import { generateUuids, MAX_UUIDS, MIN_UUIDS } from "@belun-app/tool-engines/dev/uuid-generator";
+import { icon } from "../lib/icons";
 import { el, t } from "../lib/ui";
-import { copyButton, note, siteLink, toggleChip } from "../lib/widgets";
+import { copyButton, note, privacyNote, siteLink, toggleChip } from "../lib/widgets";
 
 export function renderUuid(root: HTMLElement): void {
   let upper = false;
@@ -17,7 +18,7 @@ export function renderUuid(root: HTMLElement): void {
     max: String(MAX_UUIDS),
     value: "5",
   });
-  const generate = el("button", { class: "btn primary", type: "button" }, t("generate"));
+  const generate = el("button", { class: "btn primary", type: "button" }, icon("refresh", 18), t("generate"));
   const copyAll = copyButton(() => uuids.join("\n"), t("copyAll"));
   const message = el("p", { class: "note", "aria-live": "polite" });
   const list = el("ol", { class: "uuids" });
@@ -62,7 +63,7 @@ export function renderUuid(root: HTMLElement): void {
     el("div", { class: "actions" }, generate, copyAll),
     message,
     list,
-    note(t("local")),
+    privacyNote(),
     siteLink("dev/uuid-generator"),
   );
   make();

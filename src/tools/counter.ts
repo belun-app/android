@@ -4,7 +4,7 @@
 import { countCharacters } from "@belun-app/tool-engines/text/character-counter";
 import { countWords } from "@belun-app/tool-engines/text/word-counter";
 import { el, type Key, lang, locale, t } from "../lib/ui";
-import { debounce, note, siteLink, textField } from "../lib/widgets";
+import { debounce, note, privacyNote, siteLink, textField } from "../lib/widgets";
 
 const STATS: Key[] = [
   "cnt.chars",
@@ -22,6 +22,7 @@ const num = (n: number): string => n.toLocaleString(locale);
 export function renderCounter(root: HTMLElement): void {
   const input = textField(t("cnt.placeholder"), 8, "cnt-input");
   input.setAttribute("spellcheck", "true"); // ordinary prose here, not codes
+  input.classList.add("prose");
   const values = new Map<Key, HTMLElement>();
   const subs = new Map<Key, HTMLElement>();
   const grid = el("div", { class: "stats", "aria-live": "polite" });
@@ -62,7 +63,7 @@ export function renderCounter(root: HTMLElement): void {
     input,
     grid,
     unspaced,
-    note(t("local")),
+    privacyNote(),
     siteLink("text/character-counter"),
   );
   update();

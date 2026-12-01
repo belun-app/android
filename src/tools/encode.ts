@@ -4,8 +4,9 @@
 import { decodeBase64, encodeBase64 } from "@belun-app/tool-engines/dev/base64";
 import { hexToText, textToHex } from "@belun-app/tool-engines/dev/text-to-hex-converter";
 import { decodeURL, encodeURL } from "@belun-app/tool-engines/dev/url-encoder";
+import { icon } from "../lib/icons";
 import { el, type Key, t } from "../lib/ui";
-import { chipRow, copyButton, note, selectChip, setSiteLink, siteLink, textField } from "../lib/widgets";
+import { chipRow, copyButton, privacyNote, selectChip, setSiteLink, siteLink, textField } from "../lib/widgets";
 
 type Mode = "base64" | "url" | "hex";
 type Dir = "encode" | "decode";
@@ -41,7 +42,7 @@ export function renderEncode(root: HTMLElement): void {
   const output = el("output", { class: "digest text", "aria-live": "polite" });
   const error = el("p", { class: "verdict bad", "aria-live": "polite" });
   const copy = copyButton(() => result, t("copy"), "btn primary");
-  const swap = el("button", { class: "btn", type: "button" }, t("enc.swap"));
+  const swap = el("button", { class: "btn", type: "button" }, icon("swap", 18), t("enc.swap"));
   const link = siteLink(PATHS[mode]);
 
   const modes = chipRow<Mode>(
@@ -66,6 +67,7 @@ export function renderEncode(root: HTMLElement): void {
     ],
     dir,
     (id) => setDir(id),
+    "segmented",
   );
 
   function setDir(next: Dir): void {
@@ -101,7 +103,7 @@ export function renderEncode(root: HTMLElement): void {
     error,
     output,
     el("div", { class: "actions" }, copy, swap),
-    note(t("local")),
+    privacyNote(),
     link,
   );
   update();
