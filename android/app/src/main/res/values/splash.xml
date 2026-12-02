@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Colours of the native splash and of the window behind the WebView: the app's --bg, and the
-     brand mark's tile (--ink) and shapes (--ink-fg). Dark versions in values-night. -->
+<!-- Colours of the native splash and of the window behind the WebView: the app's bg, and the
+     brand mark's tile (ink) and shapes (ink-fg). Dark versions in values-night. -->
 <resources>
     <color name="belun_bg">#FFFFFF</color>
     <color name="belun_tile">#18181B</color>
