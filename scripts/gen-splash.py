@@ -498,7 +498,9 @@ def main() -> None:
         b_h = (B_BASE - B_TOP) * sm
         # the pen of Roboto's (invisible) "b" so that "e" follows the mark's right edge at the
         # font's own spacing; first with the mark's left edge at 0, then centre the whole ink
-        pen0 = b_w + b_rsb * k - font["hmtx"][cmap[ord("b")]][0] * k
+        # the right side bearing belongs to the "b", so it grows with the mark (sm), the rest
+        # of the spacing (kerning, left bearing of "e") stays at the letters' scale (k)
+        pen0 = b_w + b_rsb * g * sm - font["hmtx"][cmap[ord("b")]][0] * k
         _, right0 = layout_word(font, k, pen0, 0.0)
         width = right0  # ink from 0 (mark's left edge) to the last letter's right edge
         left = CX - width / 2
