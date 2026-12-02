@@ -9,7 +9,7 @@ import type { EngineText } from "./types";
  */
 export const messages = {
   "app.title": "Belun Tools",
-  "app.tagline": "Free tools on your phone",
+  "app.tagline": "Free, safe, open source",
   back: "Back",
   opensBrowser: "opens in the browser",
   // glue between two pieces of text, so a language can use its own punctuation and order

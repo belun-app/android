@@ -41,6 +41,14 @@ The calculations come from the open-source engines
 English and Russian. The strings are in `src/i18n`; adding a language is described in
 [docs/i18n.md](docs/i18n.md), and `npm run i18n:check` checks every language against English.
 
+## Credits
+
+The launch screen draws the wordmark "belun Tools" with letter outlines from
+[Roboto](https://fonts.google.com/specimen/Roboto) Bold, Copyright 2011 Google Inc., licensed
+under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+`scripts/gen-splash.py` turns them into the splash drawables
+(`android/app/src/main/res/drawable*/splash_mark.xml`).
+
 ## License
 
 MIT

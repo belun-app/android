@@ -1700,13 +1700,10 @@ a.item:active {
 
 /* ---------- intro after the native splash (src/lib/intro.ts) ---------- */
 
-/* On a cold start, as the splash fades out, a still copy of its "b" takes over from it, "Belun
-   Tools" fades in and rises under it (250 ms), then both fly onto Home's mark and title
-   (300 ms) while the first cards rise and the tagline fades in; about 600 ms in all.
-   "intro-wait" holds everything on its first frame under the splash. "fly-hold" hides Home's
-   own mark and title until the copies land on them. Without the copies (no bar to land on) the
-   title and tagline fade in and the cards rise at once, 290 ms in all. */
-.intro:not(.intro-fly) .brand-text {
+/* On a cold start Home's title and tagline fade in and the first cards rise as the splash (which
+   ends on the wordmark "belun Tools") fades out, 290 ms in all. "intro-wait" holds them on their
+   first frame under the splash. */
+.intro .brand-text {
   animation: intro-title 240ms var(--ease) backwards;
 }
 
@@ -1715,23 +1712,9 @@ a.item:active {
   animation-delay: calc(var(--i, 0) * 10ms);
 }
 
-.intro-fly .stagger > li {
-  animation-delay: calc(250ms + var(--i, 0) * 10ms);
-}
-
-.intro-fly .brand-sub {
-  animation: intro-title 200ms var(--ease) 400ms backwards;
-}
-
 .intro-wait .brand-text,
-.intro-wait .brand-sub,
 .intro-wait .stagger > li {
   animation-play-state: paused;
-}
-
-.fly-hold .brand > .belun-mark,
-.fly-hold .brand h1 {
-  opacity: 0;
 }
 
 @keyframes intro-title {
@@ -1739,60 +1722,6 @@ a.item:active {
     opacity: 0;
     transform: translate3d(0, 4px, 0);
   }
-}
-
-/* the copies: fixed over Home, no background; a tap on them skips the intro */
-.launch {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.launch-mark,
-.launch-word {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform;
-}
-
-.launch-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* the splash's last frame: the ink "b" straight on the background, no tile */
-.launch-glyph .bm-ink {
-  fill: var(--ink);
-}
-
-.launch-glyph .bm-line {
-  stroke: var(--ink);
-}
-
-.launch-tile {
-  opacity: 0;
-  will-change: opacity;
-}
-
-/* the same type as Home's title (.appbar h1), larger; it is scaled down onto it */
-.launch-word {
-  display: flex;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--fg);
-}
-
-.launch-word-in {
-  opacity: 0;
-  will-change: opacity, transform;
 }
 
 /* ---------- motion: transform and opacity only ---------- */

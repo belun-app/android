@@ -3,7 +3,7 @@ import type { CompleteSearchText, EngineText, Messages } from "./types";
 
 export const messages: Messages = {
   "app.title": "Belun Tools",
-  "app.tagline": "Бесплатные инструменты на телефоне",
+  "app.tagline": "Бесплатно, безопасно, открытый код",
   back: "Назад",
   opensBrowser: "откроется в браузере",
   "join.colon": "{a}: {b}",

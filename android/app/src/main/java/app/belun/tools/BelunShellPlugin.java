@@ -1,6 +1,5 @@
 package app.belun.tools;
 
-import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -14,10 +13,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class BelunShellPlugin extends Plugin {
 
     /**
-     * Home is drawn: the splash lets its story finish and fades out. `theme` ("light", "dark" or
-     * "system") is the app's theme, so the bars put back after the splash match it from the first
-     * frame. Resolves when the splash starts to leave (MainActivity.webReady), with where its
-     * icon is, so the web layer's launch plays from the same "b" as the splash fades out.
+     * Home is drawn: the splash lets its animation reach the wordmark, holds it and fades out.
+     * `theme` ("light", "dark" or "system") is the app's theme, so the bars put back after the
+     * splash match it from the first frame. Resolves when the splash starts to fade out
+     * (MainActivity.webReady), so Home's intro plays as it fades.
      */
     @PluginMethod
     public void ready(PluginCall call) {
@@ -28,9 +27,7 @@ public class BelunShellPlugin extends Plugin {
                 activity.setWebTheme(theme);
                 activity.webReady(call::resolve);
             } else {
-                JSObject handover = new JSObject();
-                handover.put("splash", false);
-                call.resolve(handover);
+                call.resolve();
             }
         });
     }

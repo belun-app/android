@@ -133,13 +133,12 @@ document.addEventListener("visibilitychange", () => {
   hiddenAt = 0;
 });
 
-// The native splash plays the launch story and leaves once Home is drawn; the "b" then flies into
-// Home's bar with the name and Home's cards rise (src/lib/intro.ts). If anything goes wrong
-// there, Home shows as it is and the splash is still told to go.
+// The native splash plays the launch (the "b" becomes "belun Tools") and leaves once Home is
+// drawn; Home's title and first cards then fade in and rise (src/lib/intro.ts). If anything goes
+// wrong there, Home shows as it is and the splash is still told to go.
 try {
   intro(current().name === "home");
 } catch {
-  root.classList.remove("intro", "intro-wait", "intro-fly", "fly-hold");
-  document.querySelector(".launch")?.remove();
+  root.classList.remove("intro", "intro-wait");
   void shellReady();
 }
