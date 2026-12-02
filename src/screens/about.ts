@@ -1,6 +1,5 @@
 // About: what the app is, what it promises about your data, and where to find the rest.
 import { version } from "../../package.json";
-import { brandMark } from "../lib/brand";
 import { belunFigure } from "../lib/figure";
 import { icon, type IconName } from "../lib/icons";
 import { onLeave } from "../lib/router";
@@ -84,28 +83,12 @@ function mascot(): HTMLElement {
   return btn;
 }
 
-/** "Why Belun": the folk tale, and the logo drawn from his staff and sack. */
+/** "Why Belun": who he is in the folk tales, and why the tools are named after him. */
 function whyBelun(): HTMLElement[] {
-  const mark = brandMark(56, false, "belunWhyHit");
-  if (!reducedMotion() && "IntersectionObserver" in window) {
-    // the story plays once when the mark is fully on screen; a tap on it replays it (SMIL)
-    const seen = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        seen.disconnect();
-        for (const a of mark.querySelectorAll<SVGAnimationElement>("animate, animateTransform")) {
-          a.beginElement();
-        }
-      },
-      { threshold: 1 },
-    );
-    seen.observe(mark);
-    onLeave(() => seen.disconnect());
-  }
   return [
     sectionHead(t("about.whyTitle")),
     el("p", { class: "lead" }, t("about.whyText")),
-    el("div", { class: "why-mark" }, mark, el("p", { class: "lead" }, t("about.whyMark"))),
+    el("p", { class: "lead" }, t("about.whyText2")),
   ];
 }
 

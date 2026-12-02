@@ -1458,19 +1458,6 @@ a.item:active {
   box-shadow: 0 0 0 1px var(--line-strong);
 }
 
-/* "Why Belun": the mark to the left of the sentence about it, top aligned */
-.why-mark {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding-top: 4px;
-}
-
-.why-mark .lead {
-  flex: 1;
-  min-width: 0;
-}
-
 /* ---------- customise home ---------- */
 
 .cz {
