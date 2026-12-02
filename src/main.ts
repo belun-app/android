@@ -1,13 +1,14 @@
 // The app shell: one screen at a time inside #app, the bottom bar with three tabs, and the
 // transition between screens. Design notes: docs/design.md.
 import "./styles.css";
-import { toolById } from "./lib/catalog";
+import { categoryById, toolById, toolsOf } from "./lib/catalog";
 import { icon, type IconName } from "./lib/icons";
 import { launch } from "./lib/launch";
 import { current, type Motion, type Route, routeKey, start, tab, type TabName } from "./lib/router";
 import { applyTheme } from "./lib/theme";
 import { el, type Key, lang, t } from "./lib/ui";
 import { aboutScreen } from "./screens/about";
+import { allToolsScreen, categoryScreen } from "./screens/category";
 import { customizeScreen } from "./screens/customize";
 import { homeScreen } from "./screens/home";
 import { searchScreen } from "./screens/search";
@@ -45,23 +46,33 @@ app.append(host, tabbar);
 const scrolls = new Map<string, number>();
 let shownKey = "";
 
-function build(route: Route): { node: HTMLElement; tabName: TabName | null } {
+function build(route: Route, motion: Motion): { node: HTMLElement; tabName: TabName | null } {
   if (route.name === "tool") {
     const tool = toolById(route.id ?? "");
     if (tool) return { node: toolScreen(tool), tabName: null };
   }
+  // a category and All tools belong to Home: its tab stays current; rows rise on the way in
+  if (route.name === "category") {
+    const cat = categoryById(route.id ?? "");
+    const section = route.section;
+    const known = !section || section === "other" || cat?.sections.some((s) => s.id === section);
+    if (cat && known && toolsOf(cat.id).length > 0) {
+      return { node: categoryScreen(cat, section, motion !== "back"), tabName: "home" };
+    }
+  }
+  if (route.name === "all") return { node: allToolsScreen(motion !== "back"), tabName: "home" };
   if (route.name === "search") return { node: searchScreen(), tabName: "search" };
   if (route.name === "settings") return { node: settingsScreen(), tabName: "settings" };
   if (route.name === "customize") return { node: customizeScreen(), tabName: null };
   if (route.name === "about") return { node: aboutScreen(), tabName: null };
-  return { node: homeScreen(), tabName: "home" }; // also an unknown tool id
+  return { node: homeScreen(), tabName: "home" }; // also an unknown tool, category or section
 }
 
 function render(route: Route, motion: Motion): void {
   if (shownKey) scrolls.set(shownKey, window.scrollY);
   shownKey = routeKey(route);
 
-  const { node, tabName } = build(route);
+  const { node, tabName } = build(route, motion);
   if (motion !== "none") node.classList.add(`enter-${motion}`);
   host.replaceChildren(node);
 
@@ -72,6 +83,8 @@ function render(route: Route, motion: Motion): void {
   }
 
   window.scrollTo(0, motion === "back" ? (scrolls.get(shownKey) ?? 0) : 0);
+  // a category opened at one of its sub-sections
+  if (motion !== "back") node.querySelector("[data-scroll-target]")?.scrollIntoView({ block: "start" });
 
   // Going forward into Search puts the cursor in the field (this runs inside the tap, so the
   // keyboard opens). Otherwise focus moves to the new screen, so a screen reader starts from

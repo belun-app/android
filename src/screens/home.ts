@@ -1,32 +1,43 @@
-// Home: the brand, a shortcut to search, category chips and the tools. Favourites come first;
-// hidden tools are not shown (they stay in search and in "Customise").
+// Home: the brand, a shortcut to search, favourites, recent tools, the categories and all tools
+// (docs/spec-v0.2.md, 4.4). Hidden tools and categories are not shown (they stay in search and
+// in "Customise").
 import { brandMark } from "../lib/brand";
-import { CATEGORIES, type CategoryId, categoryById, pinnedTools, type Tool, visibleTools } from "../lib/catalog";
+import {
+  homeCategories,
+  isShown,
+  pinnedTools,
+  shownIn,
+  shownTools,
+  smallCatalogue,
+  type Tool,
+  toolById,
+  toolIds,
+} from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { isPinned, prefs } from "../lib/prefs";
 import { go, tab } from "../lib/router";
 import { el, t } from "../lib/ui";
-import { type Choice, chipRow } from "../lib/widgets";
-import { screen, sectionHead, tile, toolList } from "./parts";
+import {
+  categoryCard,
+  compactList,
+  customizeButton,
+  hiddenFoot,
+  rowLink,
+  screen,
+  sectionHead,
+  staggerItems,
+  tile,
+  toolList,
+} from "./parts";
 
-type Filter = CategoryId | "all";
-
-// kept while the app is open, so coming back from a tool returns to the same category
-let filter: Filter = "all";
 // Home's cards rise one after another the first time Home is shown (under the launch story they
 // wait for its handover, see lib/launch.ts)
 let shown = false;
 
-function customizeButton(label: string): HTMLButtonElement {
-  const btn = el("button", { class: "link-btn", type: "button" }, icon("sliders", 18), label);
-  btn.addEventListener("click", () => go({ name: "customize" }));
-  return btn;
-}
-
 function body(stagger: boolean): HTMLElement {
   const box = el("div", { class: "home-body" });
-  const visible = visibleTools();
-  const hiddenCount = prefs.hidden.length;
+  const visible = shownTools();
+  const hiddenCount = toolIds().length - visible.length;
 
   if (visible.length === 0) {
     box.append(
@@ -36,61 +47,55 @@ function body(stagger: boolean): HTMLElement {
         tile("grid", 26),
         el("p", { class: "empty-title" }, t("home.emptyTitle")),
         el("p", {}, t("home.emptyText")),
-        customizeButton(t("home.customize")),
+        customizeButton(),
       ),
     );
     return box;
   }
 
-  if (filter === "all") {
-    const pinned = pinnedTools();
-    const rest = visible.filter((x) => !isPinned(x.id));
-    if (pinned.length > 0) {
-      box.append(sectionHead(t("home.favourites")), toolList(pinned, prefs.layout, stagger));
-    }
-    if (rest.length > 0) {
-      box.append(
-        sectionHead(t("home.allTools"), customizeButton(t("home.customize"))),
-        toolList(rest, prefs.layout, stagger),
-      );
-    } else {
-      box.append(el("div", { class: "home-foot" }, customizeButton(t("home.customize"))));
-    }
-    if (hiddenCount > 0) {
-      const more = el("button", { class: "link-btn quiet", type: "button" }, t("home.hidden", { n: hiddenCount }));
-      more.addEventListener("click", () => go({ name: "customize" }));
-      box.append(el("div", { class: "home-foot" }, more));
-    }
-    return box;
+  const small = smallCatalogue();
+  const pinned = pinnedTools();
+  if (pinned.length > 0) {
+    const list = compactList(pinned);
+    if (stagger) list.classList.add("stagger");
+    box.append(sectionHead(t("home.favourites")), list);
   }
 
-  const inCategory = visible.filter((x) => x.category === filter);
-  box.append(
-    sectionHead(t(categoryById(filter).label)),
-    toolList(inCategory, prefs.layout, stagger),
-  );
+  // recent tools that are not favourites; in a small catalogue every tool is on Home anyway
+  if (!small) {
+    const recent = prefs.recent
+      .map(toolById)
+      .filter((x): x is Tool => x !== undefined && isShown(x) && !isPinned(x.id));
+    if (recent.length > 0) box.append(sectionHead(t("search.recent")), compactList(recent, true));
+  }
+
+  const cats = homeCategories();
+  if (cats.length > 0) {
+    const grid = el("ul", { class: stagger ? "cats stagger" : "cats" });
+    // Phone check is a wide card while it leads the list
+    cats.forEach((cat, i) => grid.append(categoryCard(cat, shownIn(cat.id), i === 0 && cat.id === "phone")));
+    box.append(sectionHead(t("home.categories"), customizeButton()), grid);
+  }
+
+  if (small) {
+    const rest = visible.filter((x) => !isPinned(x.id));
+    if (rest.length > 0) {
+      box.append(sectionHead(t("home.allTools")), toolList(rest, prefs.layout, { stagger }));
+    }
+  } else {
+    box.append(rowLink(t("home.allTools"), String(visible.length), () => go({ name: "all" })));
+  }
+
+  if (cats.length === 0) box.append(el("div", { class: "home-foot" }, customizeButton()));
+  if (hiddenCount > 0) box.append(hiddenFoot(t("home.hidden", { n: hiddenCount })));
+  if (stagger) staggerItems(box);
   return box;
 }
 
-/** Chips for the categories that have something to show; none when there is nothing to choose. */
-function categoryChips(visible: readonly Tool[], onChange: (id: Filter) => void): HTMLElement | null {
-  const present = CATEGORIES.filter((c) => visible.some((x) => x.category === c.id));
-  if (present.length < 2) return null;
-  const choices: Choice<Filter>[] = [
-    { id: "all", label: t("home.all"), icon: "grid" },
-    ...present.map((c) => ({ id: c.id, label: t(c.label), icon: c.icon })),
-  ];
-  return chipRow<Filter>(t("home.filter"), choices, filter, onChange, "chips scroll");
-}
-
 export function homeScreen(): HTMLElement {
-  const visible = visibleTools();
-  // the chosen category may have been emptied in "Customise"
-  if (filter !== "all" && !visible.some((x) => x.category === filter)) filter = "all";
-
   // the still "b": the launch overlay tells the story; a tap replays it here
   const mark = brandMark(30, false, "belunHomeHit");
-  const firstShow = !shown;
+  const stagger = !shown;
   shown = true;
 
   const bar = el(
@@ -102,16 +107,12 @@ export function homeScreen(): HTMLElement {
   const search = el("button", { class: "search-pill", type: "button" }, icon("search", 20), t("home.search"));
   search.addEventListener("click", () => tab("search"));
 
-  let content = body(firstShow);
-  const chips = categoryChips(visible, (id) => {
-    filter = id;
-    const next = body(true);
-    content.replaceWith(next);
-    content = next;
-  });
-
-  const main = el("main", { class: "content" }, el("p", { class: "tagline" }, t("app.tagline")), search);
-  if (chips) main.append(chips);
-  main.append(content);
+  const main = el(
+    "main",
+    { class: "content" },
+    el("p", { class: "tagline" }, t("app.tagline")),
+    search,
+    body(stagger),
+  );
   return screen(bar, main, true);
 }

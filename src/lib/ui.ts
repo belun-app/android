@@ -28,8 +28,7 @@ const STRINGS = {
     "nav.settings": "Settings",
 
     "home.search": "Search tools",
-    "home.filter": "Categories",
-    "home.all": "All",
+    "home.categories": "Categories",
     "home.allTools": "All tools",
     "home.favourites": "Favourites",
     "home.customize": "Customise",
@@ -37,11 +36,59 @@ const STRINGS = {
     "home.emptyTitle": "Home is empty",
     "home.emptyText": "All tools are hidden. Turn some back on, or open any tool through search.",
 
-    "cat.dev": "Developer",
-    "cat.utility": "Utility",
-    "cat.text": "Text",
-    "cat.convert": "Converters",
+    "count.tools.one": "{n} tool",
+    "count.tools.few": "{n} tools",
+    "count.tools.many": "{n} tools",
+    "count.tools.other": "{n} tools",
+
     "cat.phone": "Phone check",
+    "cat.calc": "Calculators",
+    "cat.convert": "Converters",
+    "cat.text": "Text",
+    "cat.image": "Images",
+    "cat.files": "PDF & files",
+    "cat.everyday": "Everyday",
+    "cat.dev": "Developer",
+    "cat.hiddenHere": "Hidden here: {n}",
+    "cat.allHidden": "Everything here is hidden",
+    "cat.allHiddenText": "Turn tools back on in Customise, or find any of them through search.",
+    "cat.jump": "Sections",
+
+    "sec.phone.screen": "Screen and buttons",
+    "sec.phone.sound": "Sound and vibration",
+    "sec.phone.sensors": "Sensors and battery",
+    "sec.phone.camera": "Camera and connections",
+    "sec.calc.everyday": "Everyday",
+    "sec.calc.money": "Money",
+    "sec.calc.dates": "Dates and time",
+    "sec.calc.study": "Study",
+    "sec.calc.geometry": "Geometry and home",
+    "sec.text.count": "Count and check",
+    "sec.text.clean": "Clean and change",
+    "sec.text.generate": "Generate",
+    "sec.image.edit": "Edit",
+    "sec.image.convert": "Convert and compress",
+    "sec.image.create": "Create",
+    "sec.files.convert": "Convert",
+    "sec.files.pages": "Pages",
+    "sec.files.sign": "Sign and mark",
+    "sec.files.files": "Files",
+    "sec.everyday.codes": "Passwords and codes",
+    "sec.everyday.timers": "Timers",
+    "sec.everyday.random": "Random",
+    "sec.everyday.sound": "Sound",
+    "sec.everyday.notes": "Notes and typing",
+    "sec.dev.encode": "Encode and decode",
+    "sec.dev.format": "Format and validate",
+    "sec.dev.hashes": "Hashes and IDs",
+    "sec.dev.css": "CSS and colour",
+    "sec.dev.network": "Network",
+    "sec.dev.web": "Web and SEO",
+    "sec.other": "Other",
+
+    "tool.more": "More in {category}",
+    "net.badge": "Online",
+    "net.badgeLabel": "Needs the network",
 
     "search.placeholder": "Name or keyword: sha, qr, base64",
     "search.clear": "Clear the search",
@@ -59,7 +106,7 @@ const STRINGS = {
     "settings.title": "Settings",
     "settings.home": "Home screen",
     "settings.customize": "Customise Home",
-    "settings.customizeDesc": "Favourites, order and hidden tools",
+    "settings.customizeDesc": "Favourites, categories and hidden tools",
     "settings.layout": "Tool cards",
     "layout.grid": "Grid",
     "layout.list": "List",
@@ -76,9 +123,12 @@ const STRINGS = {
     "settings.reportDesc": "Opens your mail app: hello@belun.app",
 
     "customize.title": "Customise Home",
-    "customize.intro": "Choose what Home shows and in what order. Hidden tools stay in search.",
+    "customize.intro": "Choose what Home shows. Hidden tools stay in search.",
+    "customize.favsEmpty": "Open a tool and tap the star.",
+    "customize.tools": "Tools",
     "customize.show": "Show on Home: {name}",
-    "customize.fav": "Favourite",
+    "customize.fav": "Favourite: {name}",
+    "customize.unfav": "Remove from favourites: {name}",
     "customize.up": "Move up: {name}",
     "customize.down": "Move down: {name}",
     "customize.reset": "Reset Home",
@@ -392,8 +442,7 @@ const STRINGS = {
     "nav.settings": "Настройки",
 
     "home.search": "Поиск инструментов",
-    "home.filter": "Категории",
-    "home.all": "Все",
+    "home.categories": "Категории",
     "home.allTools": "Все инструменты",
     "home.favourites": "Избранное",
     "home.customize": "Настроить",
@@ -401,11 +450,59 @@ const STRINGS = {
     "home.emptyTitle": "На главной пусто",
     "home.emptyText": "Все инструменты скрыты. Включите нужные или откройте любой через поиск.",
 
-    "cat.dev": "Разработчику",
-    "cat.utility": "Утилиты",
-    "cat.text": "Текст",
-    "cat.convert": "Конвертеры",
+    "count.tools.one": "{n} инструмент",
+    "count.tools.few": "{n} инструмента",
+    "count.tools.many": "{n} инструментов",
+    "count.tools.other": "{n} инструмента",
+
     "cat.phone": "Проверка телефона",
+    "cat.calc": "Калькуляторы",
+    "cat.convert": "Конвертеры",
+    "cat.text": "Текст",
+    "cat.image": "Изображения",
+    "cat.files": "PDF и файлы",
+    "cat.everyday": "На каждый день",
+    "cat.dev": "Разработчику",
+    "cat.hiddenHere": "Скрыто здесь: {n}",
+    "cat.allHidden": "Здесь всё скрыто",
+    "cat.allHiddenText": "Включите инструменты в настройке главной или найдите любой через поиск.",
+    "cat.jump": "Разделы",
+
+    "sec.phone.screen": "Экран и кнопки",
+    "sec.phone.sound": "Звук и вибрация",
+    "sec.phone.sensors": "Датчики и батарея",
+    "sec.phone.camera": "Камера и связь",
+    "sec.calc.everyday": "На каждый день",
+    "sec.calc.money": "Деньги",
+    "sec.calc.dates": "Даты и время",
+    "sec.calc.study": "Учёба",
+    "sec.calc.geometry": "Геометрия и дом",
+    "sec.text.count": "Подсчёт и проверка",
+    "sec.text.clean": "Очистка и правка",
+    "sec.text.generate": "Генераторы",
+    "sec.image.edit": "Правка",
+    "sec.image.convert": "Конвертация и сжатие",
+    "sec.image.create": "Создание",
+    "sec.files.convert": "Конвертация",
+    "sec.files.pages": "Страницы",
+    "sec.files.sign": "Подпись и пометки",
+    "sec.files.files": "Файлы",
+    "sec.everyday.codes": "Пароли и коды",
+    "sec.everyday.timers": "Таймеры",
+    "sec.everyday.random": "Случай",
+    "sec.everyday.sound": "Звук",
+    "sec.everyday.notes": "Заметки и ввод",
+    "sec.dev.encode": "Кодирование",
+    "sec.dev.format": "Формат и проверка",
+    "sec.dev.hashes": "Хеши и идентификаторы",
+    "sec.dev.css": "CSS и цвет",
+    "sec.dev.network": "Сеть",
+    "sec.dev.web": "Веб и SEO",
+    "sec.other": "Другое",
+
+    "tool.more": "Ещё в разделе „{category}“",
+    "net.badge": "Онлайн",
+    "net.badgeLabel": "Нужна сеть",
 
     "search.placeholder": "Название или слово: хеш, qr, пароль",
     "search.clear": "Очистить поиск",
@@ -423,7 +520,7 @@ const STRINGS = {
     "settings.title": "Настройки",
     "settings.home": "Главный экран",
     "settings.customize": "Настроить главную",
-    "settings.customizeDesc": "Избранное, порядок и скрытые инструменты",
+    "settings.customizeDesc": "Избранное, категории и скрытые инструменты",
     "settings.layout": "Вид карточек",
     "layout.grid": "Плитка",
     "layout.list": "Список",
@@ -440,10 +537,12 @@ const STRINGS = {
     "settings.reportDesc": "Откроется почта: hello@belun.app",
 
     "customize.title": "Настройка главной",
-    "customize.intro":
-      "Выберите, что показывать на главной и в каком порядке. Скрытые инструменты остаются в поиске.",
+    "customize.intro": "Выберите, что показывать на главной. Скрытые инструменты остаются в поиске.",
+    "customize.favsEmpty": "Откройте инструмент и нажмите на звёздочку.",
+    "customize.tools": "Инструменты",
     "customize.show": "Показывать на главной: {name}",
-    "customize.fav": "Избранное",
+    "customize.fav": "В избранном: {name}",
+    "customize.unfav": "Убрать из избранного: {name}",
     "customize.up": "Поднять выше: {name}",
     "customize.down": "Опустить ниже: {name}",
     "customize.reset": "Сбросить главную",
@@ -778,4 +877,20 @@ export function t(key: Key, vars?: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (whole, name: string) =>
     name in vars ? String(vars[name]) : whole,
   );
+}
+
+const plural = new Intl.PluralRules(lang);
+
+/** "1 tool", "6 tools"; «1 инструмент», «3 инструмента», «6 инструментов». */
+export function toolCount(n: number): string {
+  const form = plural.select(n);
+  const key: Key =
+    form === "one"
+      ? "count.tools.one"
+      : form === "few"
+        ? "count.tools.few"
+        : form === "many"
+          ? "count.tools.many"
+          : "count.tools.other";
+  return t(key, { n });
 }

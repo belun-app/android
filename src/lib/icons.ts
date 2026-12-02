@@ -70,6 +70,10 @@ const ICONS = {
   repeat:
     '<path d="M4 11V9.5A2.5 2.5 0 0 1 6.5 7H19"/><path d="m16 4 3 3-3 3"/><path d="M20 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5"/><path d="m8 14-3 3 3 3"/>',
   phoneCheck: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="m9.8 12 1.6 1.6 2.8-3"/>',
+  calculator:
+    '<rect x="5.5" y="3" width="13" height="18" rx="2"/><rect x="8.5" y="6" width="7" height="3.5" rx="0.75"/><path d="M8.75 13.25v.01"/><path d="M12 13.25v.01"/><path d="M15.25 13.25v.01"/><path d="M8.75 17v.01"/><path d="M12 17v.01"/><path d="M15.25 17v.01"/>',
+  image:
+    '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.75"/><path d="m20.5 15-4.5-4.5-8.5 9"/>',
 } as const;
 
 export type IconName = keyof typeof ICONS;

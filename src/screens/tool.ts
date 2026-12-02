@@ -1,10 +1,28 @@
 // The frame every tool shares: back, the title, the favourite star, and the tool's own body.
-// The body ends the same way in every tool: the privacy line and "Same tool on belun.app".
-import type { Tool } from "../lib/catalog";
+// The body ends the same way in every tool: the privacy line, "Same tool on belun.app" and,
+// added here, "More in <category>", the way to the neighbours for someone who came from
+// Search or a favourite.
+import { categoryOf, shownIn, type Tool } from "../lib/catalog";
+import { icon } from "../lib/icons";
 import { addRecent, isPinned, setPinned } from "../lib/prefs";
+import { go } from "../lib/router";
 import { el, t } from "../lib/ui";
 import { iconButton, toast } from "../lib/widgets";
 import { backBar, screen } from "./parts";
+
+function moreIn(tool: Tool): HTMLElement | null {
+  const cat = categoryOf(tool);
+  if (!shownIn(cat.id).some((x) => x.id !== tool.id)) return null;
+  const row = el(
+    "button",
+    { class: "site-link more-link", type: "button" },
+    icon(cat.icon, 20),
+    el("span", {}, t("tool.more", { category: t(cat.label) })),
+    icon("chevron", 18),
+  );
+  row.addEventListener("click", () => go({ name: "category", id: cat.id }));
+  return row;
+}
 
 export function toolScreen(tool: Tool): HTMLElement {
   addRecent(tool.id);
@@ -28,5 +46,7 @@ export function toolScreen(tool: Tool): HTMLElement {
 
   const body = el("main", { class: "content tool" });
   tool.render(body);
+  const more = moreIn(tool);
+  if (more) body.append(more);
   return screen(backBar(t(tool.title), star), body);
 }

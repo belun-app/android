@@ -1,18 +1,25 @@
 // Search: the field stays at the top, results change on every keystroke. With an empty field
-// it shows recently opened tools and then all of them, so the screen is never blank.
-import { orderedTools, type Tool, toolById } from "../lib/catalog";
+// it shows recently opened tools and then every tool (or, in a big catalogue, the categories),
+// so the screen is never blank. Typing also finds categories and sub-sections by name.
+import { homeCategories, shownIn, smallCatalogue, TOOLS, type Tool, toolById } from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { isHidden, prefs } from "../lib/prefs";
 import { go } from "../lib/router";
-import { searchTools } from "../lib/search";
+import { searchCategories, searchTools } from "../lib/search";
 import { el, t } from "../lib/ui";
 import { iconButton } from "../lib/widgets";
-import { screen, sectionHead, tile, toolList } from "./parts";
+import { categoryRow, screen, sectionHead, tile, toolList } from "./parts";
 
 // kept while the app is open: "back" from a tool returns to the same results
 let query = "";
 
 const hiddenBadge = (tool: Tool): string => (isHidden(tool.id) ? t("search.hidden") : "");
+
+function categoryRows(rows: HTMLLIElement[]): HTMLUListElement {
+  const list = el("ul", { class: "tools list" });
+  list.append(...rows);
+  return list;
+}
 
 export function searchScreen(): HTMLElement {
   const input = el("input", {
@@ -34,25 +41,35 @@ export function searchScreen(): HTMLElement {
   const results = el("div", { class: "results" });
   let found: Tool[] = [];
 
+  function idle(): void {
+    found = [];
+    status.textContent = "";
+    const recent = prefs.recent.map(toolById).filter((x): x is Tool => x !== undefined);
+    const parts: HTMLElement[] = [];
+    if (recent.length > 0) {
+      parts.push(sectionHead(t("search.recent")), toolList(recent, "list", { badge: hiddenBadge }));
+    }
+    if (smallCatalogue()) {
+      parts.push(sectionHead(t("home.allTools")), toolList(TOOLS, "list", { badge: hiddenBadge }));
+    } else {
+      const rows = homeCategories().map((c) => categoryRow(c, shownIn(c.id).length));
+      parts.push(sectionHead(t("home.categories")), categoryRows(rows));
+    }
+    results.replaceChildren(...parts);
+  }
+
   function show(): void {
     query = input.value;
     const q = query.trim();
     clear.hidden = query === "";
     if (!q) {
-      found = [];
-      status.textContent = "";
-      const recent = prefs.recent.map(toolById).filter((x): x is Tool => x !== undefined);
-      const parts: HTMLElement[] = [];
-      if (recent.length > 0) {
-        parts.push(sectionHead(t("search.recent")), toolList(recent, "list", false, hiddenBadge));
-      }
-      parts.push(sectionHead(t("home.allTools")), toolList(orderedTools(), "list", false, hiddenBadge));
-      results.replaceChildren(...parts);
+      idle();
       return;
     }
     found = searchTools(q);
-    status.textContent = t("search.count", { n: found.length });
-    if (found.length === 0) {
+    const cats = searchCategories(q);
+    status.textContent = t("search.count", { n: found.length + cats.length });
+    if (found.length === 0 && cats.length === 0) {
       results.replaceChildren(
         el(
           "div",
@@ -64,14 +81,24 @@ export function searchScreen(): HTMLElement {
       );
       return;
     }
-    results.replaceChildren(toolList(found, "list", false, hiddenBadge));
+    const parts: HTMLElement[] = [];
+    if (cats.length > 0) {
+      const rows = cats.map((m) =>
+        m.group
+          ? categoryRow(m.category, m.group.tools.length, { id: m.group.id, label: t(m.group.label) })
+          : categoryRow(m.category, shownIn(m.category.id).length),
+      );
+      parts.push(categoryRows(rows));
+    }
+    if (found.length > 0) parts.push(toolList(found, "list", { badge: hiddenBadge, withCat: true }));
+    results.replaceChildren(...parts);
   }
 
   input.addEventListener("input", show);
   input.addEventListener("keydown", (e) => {
     if (e.key !== "Enter") return;
     e.preventDefault();
-    // the keyboard's "Go" opens the best match
+    // the keyboard's "Go" opens the best matching tool
     if (found.length > 0) go({ name: "tool", id: found[0].id });
     else input.blur();
   });

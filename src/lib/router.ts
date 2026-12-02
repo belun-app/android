@@ -9,14 +9,21 @@
 //
 // A full-screen layer inside a screen (the screen test's colours) is a history entry too, with
 // the same address: "back" closes the layer first and stays in the tool.
+//
+// Addresses (internal for now; the contract for later launcher shortcuts and links from the
+// site): #/ Home, #/c/<category>[/<section>] a category (scrolled to the sub-section), #/all
+// All tools, #/tool/<id>, #/search, #/settings, #/customize, #/about. Depth: Home 0, a category
+// 1, a tool from it 2; "More in <category>" from a tool pushes the category once more.
 
 export type TabName = "home" | "search" | "settings";
-export type RouteName = TabName | "customize" | "about" | "tool";
+export type RouteName = TabName | "customize" | "about" | "all" | "tool" | "category";
 
 export interface Route {
   name: RouteName;
-  /** Tool id for the "tool" route. */
+  /** Tool id for "tool", category id for "category". */
   id?: string;
+  /** Sub-section of a category to scroll to. */
+  section?: string;
 }
 
 /** How the new screen comes in. */
@@ -24,7 +31,8 @@ export type Motion = "none" | "forward" | "back" | "fade";
 
 type Render = (route: Route, motion: Motion) => void;
 
-const NAMES: readonly RouteName[] = ["home", "search", "settings", "customize", "about", "tool"];
+/** Screens whose address is just their name. */
+const PLAIN: readonly RouteName[] = ["home", "search", "settings", "customize", "about", "all"];
 
 let render: Render = () => {};
 let lastDepth = 0;
@@ -35,6 +43,8 @@ let leaving: (() => void)[] = [];
 let layerClose: (() => void) | null = null;
 /** closeLayer() has closed the layer already: the popstate of its step back only updates the depth. */
 let layerStepBack = false;
+/** A tab to open once the history is back at Home (switching tabs from deep inside Home). */
+let pendingTab: TabName | null = null;
 
 /** Runs `fn` once when the current screen is replaced by another one. */
 export function onLeave(fn: () => void): void {
@@ -82,15 +92,18 @@ function depth(): number {
 }
 
 function parse(hash: string): Route {
-  const [name, id] = hash.replace(/^#\/?/, "").split("/");
+  const [name, id, section] = hash.replace(/^#\/?/, "").split("/");
   if (name === "tool" && id) return { name: "tool", id };
-  if (NAMES.includes(name as RouteName) && name !== "tool") return { name: name as RouteName };
+  if (name === "c" && id) return section ? { name: "category", id, section } : { name: "category", id };
+  if (PLAIN.includes(name as RouteName)) return { name: name as RouteName };
   return { name: "home" };
 }
 
 function href(route: Route): string {
   if (route.name === "home") return "#/";
-  return route.name === "tool" ? `#/tool/${route.id ?? ""}` : `#/${route.name}`;
+  if (route.name === "tool") return `#/tool/${route.id ?? ""}`;
+  if (route.name === "category") return `#/c/${route.id ?? ""}${route.section ? `/${route.section}` : ""}`;
+  return `#/${route.name}`;
 }
 
 export function current(): Route {
@@ -123,6 +136,15 @@ export function start(fn: Render): void {
       close();
       return;
     }
+    const wanted = pendingTab;
+    pendingTab = null;
+    if (wanted && depth() === 0) {
+      nextMotion = null;
+      history.pushState({ d: 1 }, "", href({ name: wanted }));
+      lastDepth = 1;
+      show({ name: wanted }, "fade");
+      return;
+    }
     const d = depth();
     const motion: Motion = nextMotion ?? (d < lastDepth ? "back" : "forward");
     nextMotion = null;
@@ -153,7 +175,10 @@ export function back(): void {
 
 /**
  * Switches a bottom tab. Home is the root: other tabs sit one step above it and replace each
- * other, so from any tab "back" leads to Home and from Home out of the app.
+ * other, so from any tab "back" leads to Home and from Home out of the app. Category screens and
+ * All tools belong to Home (its tab stays current there): the Home tab returns to the first
+ * entry, and Search or Settings opened from deeper than one step first goes back to Home, so
+ * tabs never pile up.
  */
 export function tab(name: TabName): void {
   const now = current().name;
@@ -170,6 +195,9 @@ export function tab(name: TabName): void {
     }
   } else if (now === "home") {
     go({ name }, "fade");
+  } else if (depth() > 1) {
+    pendingTab = name;
+    history.go(-depth());
   } else {
     replace({ name });
   }

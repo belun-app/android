@@ -387,6 +387,10 @@ a {
   min-height: 48px;
 }
 
+.section-head {
+  scroll-margin-top: calc(var(--bar-h) + var(--sat) + 8px);
+}
+
 .section {
   font-size: 12px;
   font-weight: 600;
@@ -513,6 +517,170 @@ a {
 .tools.grid .card-desc,
 .tools.list .card-cat {
   display: none;
+}
+
+/* search results and All tools: the category as the third line */
+.tools.list.with-cat .card-cat {
+  display: block;
+}
+
+.card > .icon:last-child {
+  color: var(--muted);
+}
+
+.tile.small {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+/* favourites and recent tools: 56 px, a small tile and the name on up to two lines */
+.tools.compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compact-card {
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+}
+
+.compact-card .card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* recent tools: one row that scrolls sideways */
+.tools.compact.row {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter);
+}
+
+.tools.compact.row::-webkit-scrollbar {
+  display: none;
+}
+
+.tools.compact.row > li {
+  flex: none;
+  width: 160px;
+}
+
+/* the categories on Home: two columns, Phone check across both while it leads */
+.cats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cats > li {
+  display: flex;
+  min-width: 0;
+}
+
+.cats > li.wide {
+  grid-column: 1 / -1;
+}
+
+.cat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 88px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  transition:
+    transform 120ms var(--ease),
+    border-color 120ms linear;
+}
+
+.cat-card:active {
+  transform: scale(0.97);
+  border-color: var(--line-strong);
+}
+
+.cat-card .card-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.cat-card.wide {
+  align-items: center;
+  min-height: 72px;
+}
+
+.cat-card.wide .card-desc {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.cat-card.wide > .icon {
+  color: var(--muted);
+}
+
+/* "All tools 138 >" */
+.row-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 12px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  transition: transform 120ms var(--ease);
+}
+
+.row-link:active {
+  transform: scale(0.98);
+}
+
+.row-link-label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.row-link-count,
+.row-link .icon {
+  color: var(--muted);
+}
+
+/* "Online": information, not a warning */
+.badge.online {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-color: var(--line-strong);
+  color: var(--fg-2);
+}
+
+.badge.online.short {
+  padding: 0 4px;
 }
 
 .badge {
@@ -1182,6 +1350,17 @@ progress {
   color: var(--muted);
 }
 
+/* "More in Developer": the category icon, the label, a chevron */
+.more-link {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+
+.more-link > span {
+  flex: 1;
+}
+
 .file-info {
   font-size: 14px;
   word-break: break-all;
@@ -1441,39 +1620,92 @@ a.item:active {
   gap: 10px;
 }
 
-.cz-card {
+/* one line per favourite, category or tool: tile, name, then the controls */
+.cz-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 4px 4px 4px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
 
-.cz-top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 6px 0 14px;
+.cz-row > .tile {
+  margin-right: 8px;
 }
 
-.cz-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 2px 6px 6px 14px;
+.cz-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .cz-arrows {
   display: flex;
 }
 
-.cz-card .tile,
-.cz-card .card-text {
+.cz-row .tile,
+.cz-row .cz-name {
   transition: opacity 160ms linear;
 }
 
-.cz-card.is-hidden .tile,
-.cz-card.is-hidden .card-text {
+.cz-row.is-hidden .tile,
+.cz-row.is-hidden .cz-name {
   opacity: 0.45;
+}
+
+.cz-empty .note {
+  padding: 4px 0;
+}
+
+.cz-groups {
+  display: grid;
+  gap: 10px;
+}
+
+.cz-block {
+  display: grid;
+  gap: 8px;
+}
+
+/* a category of the Tools block: tap to open or close it */
+.cz-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.cz-count {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cz-group > .icon {
+  color: var(--muted);
+  transition: transform 160ms var(--ease);
+}
+
+.cz-group[aria-expanded="true"] > .icon {
+  transform: rotate(180deg);
+}
+
+.cz-tools {
+  gap: 8px;
+}
+
+.cz-groups + .btn {
+  margin-top: 12px;
 }
 
 /* ---------- phone checks ---------- */
@@ -1633,7 +1865,7 @@ a.item:active {
   animation: enter-fade 160ms var(--ease);
 }
 
-.tools.stagger > li {
+.stagger > li {
   animation: rise 220ms var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * 22ms);
 }

@@ -3,8 +3,8 @@
 // or its extra keywords. A word matches exactly, as a prefix ("sha" finds SHA-256), inside a
 // word ("code" finds "qrcode"), or with a typo or two ("pasword", "пороль"). When nothing is
 // found, the query is retried as if typed in the other keyboard layout ("[ti" is "хеш").
-import { orderedTools, type Tool } from "./catalog";
-import { textIn } from "./ui";
+import { type Category, type Group, groupTools, homeCategories, shownIn, TOOLS, type Tool } from "./catalog";
+import { type Key, textIn } from "./ui";
 
 interface Entry {
   tool: Tool;
@@ -36,7 +36,7 @@ const STOP_WORDS = new Set("a an and at from of or the to в для до за и
 let index: Entry[] | null = null;
 
 function entries(): Entry[] {
-  index ??= orderedTools().map((tool) => ({
+  index ??= TOOLS.map((tool) => ({
     tool,
     titleWords: wordsOf(`${textIn("en", tool.title)} ${textIn("ru", tool.title)}`),
     otherWords: wordsOf(`${textIn("en", tool.desc)} ${textIn("ru", tool.desc)} ${tool.keywords}`),
@@ -136,4 +136,38 @@ export function searchTools(query: string): Tool[] {
   if (found.length > 0 && !layoutFirst) return found;
   const swapped = run(otherLayout(query));
   return swapped.length > 0 ? swapped : found;
+}
+
+export interface CategoryMatch {
+  category: Category;
+  /** A sub-section whose name matched, when the category screen shows it as a heading. */
+  group?: Group;
+}
+
+/** Every query word (two letters or more) starts a word of the name, or is it with a typo. */
+function nameMatches(tokens: readonly string[], key: Key): boolean {
+  const words = wordsOf(`${textIn("en", key)} ${textIn("ru", key)}`);
+  return tokens.every((token) => token.length >= 2 && words.some((w) => wordScore(token, w) >= 40));
+}
+
+function runCategories(query: string): CategoryMatch[] {
+  const tokens = normalize(query).split(" ").filter(Boolean);
+  if (tokens.length === 0) return [];
+  const found: CategoryMatch[] = [];
+  for (const category of homeCategories()) {
+    if (nameMatches(tokens, category.label)) found.push({ category });
+    for (const group of groupTools(category, shownIn(category.id)) ?? []) {
+      if (group.id !== "other" && nameMatches(tokens, group.label)) found.push({ category, group });
+    }
+  }
+  return found;
+}
+
+/**
+ * Categories and sub-sections whose name matches the query ("pdf" finds "PDF & files"); shown
+ * above the tools. Only those Home shows: a hidden category is not offered here.
+ */
+export function searchCategories(query: string): CategoryMatch[] {
+  const found = runCategories(query);
+  return found.length > 0 ? found : runCategories(otherLayout(query));
 }
