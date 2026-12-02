@@ -1689,8 +1689,10 @@ a.item:active {
 
 /* ---------- launch (src/lib/launch.ts; the overlay itself is styled in index.html) ---------- */
 
-/* the bar's own mark and title appear when the overlay's mark and word have landed on them */
-.launch-brand .appbar .brand {
+/* the bar's own mark and title appear when the overlay's mark and word have landed on them; the
+   tagline is not part of the story and is there as the overlay fades */
+.launch-brand .appbar .brand .belun-mark,
+.launch-brand .appbar .brand h1 {
   visibility: hidden;
 }
 

@@ -60,7 +60,7 @@ function build(route: Route, motion: Motion): { node: HTMLElement; tabName: TabN
     const section = route.section;
     const known = !section || section === "other" || cat?.sections.some((s) => s.id === section);
     if (cat && known && toolsOf(cat.id).length > 0) {
-      return { node: categoryScreen(cat, section, motion !== "back"), tabName: "catalog" };
+      return { node: categoryScreen(cat, section, motion), tabName: "catalog" };
     }
   }
   if (route.name === "catalog") return { node: catalogScreen(motion !== "back"), tabName: "catalog" };

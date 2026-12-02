@@ -7,18 +7,27 @@ import { t } from "../i18n";
 import { type Category, groupTools, type Tool, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { isHidden } from "../lib/prefs";
+import type { Motion } from "../lib/router";
 import { searchTools } from "../lib/search";
 import { el } from "../lib/ui";
 import { iconButton } from "../lib/widgets";
 import { backBar, screen, sectionHead, staggerItems, tile, toolList } from "./parts";
 
-/** The filter of each category, kept while the app is open: "back" from a tool finds it again. */
+/**
+ * The filter of each category, kept while the app is open: "back" from a tool finds it again.
+ * Opening the category anew (from Catalog, Search or "More in") starts with an empty field.
+ */
 const filters = new Map<string, string>();
 
 const hiddenBadge = (tool: Tool): string => (isHidden(tool.id) ? t("search.hidden") : "");
 
-/** `section` is scrolled to when the screen opens (main.ts looks for data-scroll-target). */
-export function categoryScreen(cat: Category, section: string | undefined, stagger: boolean): HTMLElement {
+/**
+ * `section` is scrolled to when the screen opens (main.ts looks for data-scroll-target). Rows
+ * rise on the way in; on the way back the saved filter and its results are restored.
+ */
+export function categoryScreen(cat: Category, section: string | undefined, motion: Motion): HTMLElement {
+  const back = motion === "back";
+  if (!back) filters.delete(cat.id);
   const all = toolsOf(cat.id);
   const input = el("input", {
     class: "search-input",
@@ -90,7 +99,7 @@ export function categoryScreen(cat: Category, section: string | undefined, stagg
     input.focus();
   });
 
-  show(stagger);
+  show(!back);
   const field = el("div", { class: "search-field filter-field" }, icon("search", 20), input, clear);
   const main = el("main", { class: "content" }, field, status, results);
   return screen(backBar(t(cat.label)), main, true);

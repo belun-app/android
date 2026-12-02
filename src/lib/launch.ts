@@ -12,7 +12,8 @@
 // animated mark is put in paused on its first frame (the same picture again); the splash is
 // removed (shellReady() resolves once it is off the screen); then the mark's clock is set to 0
 // and every animation is started. If its clock does not move, a fresh mark is put in and
-// started. A watchdog removes the overlay whatever happens, so it can never stick.
+// started; if that one's clock does not move either, the overlay goes. A watchdog removes the
+// overlay whatever happens, so it can never stick.
 //
 // Timeline (ms from the start of the story, the first frame without the native splash):
 //   0          the mark starts (brand.ts timeline at 1.1 s)
@@ -215,6 +216,29 @@ export function launch(onHome: boolean): void {
     arm(WATCHDOG);
   };
 
+  /**
+   * The clock of the mark must be running a moment after the start. If it is not, a fresh mark
+   * (its clock starts when it is put in, the load event is over) plays the story from the
+   * start, and is checked once more; if that one stands still too, the overlay goes.
+   */
+  const checkClock = (checked: SVGSVGElement, retry: boolean): void => {
+    window.setTimeout(() => {
+      if (over || svg !== checked) return;
+      try {
+        if (checked.getCurrentTime() >= 0.05) return;
+        if (!retry) {
+          end();
+          return;
+        }
+        svg = mount();
+        begin(svg);
+        checkClock(svg, false);
+      } catch {
+        end();
+      }
+    }, CLOCK_CHECK);
+  };
+
   const play = (): void => {
     if (over || !svg) return;
     try {
@@ -223,19 +247,7 @@ export function launch(onHome: boolean): void {
       end();
       return;
     }
-    // the clock of the mark must be running now; if it is not, a fresh mark (its clock starts
-    // when it is put in, the load event is over) plays the story from the start
-    const checked = svg;
-    window.setTimeout(() => {
-      if (over || svg !== checked) return;
-      try {
-        if (checked.getCurrentTime() >= 0.05) return;
-        svg = mount();
-        begin(svg);
-      } catch {
-        end();
-      }
-    }, CLOCK_CHECK);
+    checkClock(svg, true);
   };
 
   // on old WebViews the window is padded: move the picture so it sits exactly on the splash
