@@ -1,10 +1,12 @@
 // Tool search for short queries typed on a phone. Every word of the query must match a word of
-// the tool: its title, description (both in English and Russian, whatever the app language is)
-// or its extra keywords. A word matches exactly, as a prefix ("sha" finds SHA-256), inside a
+// the tool: its title, description or search words, in the app language and in English and
+// Russian whatever the app language is (searchLocales() in src/i18n; each language file has the
+// search words of every tool). A word matches exactly, as a prefix ("sha" finds SHA-256), inside a
 // word ("code" finds "qrcode"), or with a typo or two ("pasword", "пороль"). When nothing is
-// found, the query is retried as if typed in the other keyboard layout ("[ti" is "хеш").
+// found, the query is retried as if typed in the other keyboard layout ("[ti" is "хеш"; only the
+// English and Russian layouts are mapped).
+import { type Key, searchLocales, textIn } from "../i18n";
 import { type Category, catalogCategories, type Group, groupTools, TOOLS, type Tool, toolsOf } from "./catalog";
-import { type Key, textIn } from "./ui";
 
 interface Entry {
   tool: Tool;
@@ -12,34 +14,44 @@ interface Entry {
   otherWords: string[];
 }
 
-/** Lower case, "ё" as "е", everything except letters and digits becomes a space. */
+/** Lower case, "ё" as "е", everything except letters and digits (of any script) becomes a space. */
 function normalize(text: string): string {
   return text
     .toLowerCase()
     .replace(/ё/g, "е")
-    .replace(/[^a-z0-9а-я]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
 /** Words of a text, plus the glued form of hyphenated ones ("sha-256" also gives "sha256"). */
 function wordsOf(text: string): string[] {
-  const glued = (text.toLowerCase().match(/[a-zа-яё0-9]+(?:-[a-zа-яё0-9]+)+/g) ?? []).map((w) =>
+  const glued = (text.toLowerCase().match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu) ?? []).map((w) =>
     normalize(w).replace(/ /g, ""),
   );
   const plain = normalize(text).split(" ");
   return [...new Set([...plain, ...glued])].filter((w) => w && !STOP_WORDS.has(w));
 }
 
+/** The languages searched: the app language, English and Russian. */
+const LANGS = searchLocales();
+
 /** Words that are in almost every description and would match any short query. */
-const STOP_WORDS = new Set("a an and at from of or the to в для до за и из или на от по с".split(" "));
+const STOP_WORDS = new Set(LANGS.flatMap((l) => (l.search?.stopWords ?? "").split(" ").filter(Boolean)));
+
+/** A text in every searched language, joined. */
+const inAll = (key: Key): string => LANGS.map((l) => textIn(l, key)).join(" ");
+
+/** The search words of a tool in every searched language. */
+const wordsFor = (id: string): string =>
+  LANGS.map((l) => (l.search?.tools as Partial<Record<string, string>> | undefined)?.[id] ?? "").join(" ");
 
 let index: Entry[] | null = null;
 
 function entries(): Entry[] {
   index ??= TOOLS.map((tool) => ({
     tool,
-    titleWords: wordsOf(`${textIn("en", tool.title)} ${textIn("ru", tool.title)}`),
-    otherWords: wordsOf(`${textIn("en", tool.desc)} ${textIn("ru", tool.desc)} ${tool.keywords}`),
+    titleWords: wordsOf(inAll(tool.title)),
+    otherWords: wordsOf(`${inAll(tool.desc)} ${wordsFor(tool.id)}`),
   }));
   return index;
 }
@@ -146,7 +158,7 @@ export interface CategoryMatch {
 
 /** Every query word (two letters or more) starts a word of the name, or is it with a typo. */
 function nameMatches(tokens: readonly string[], key: Key): boolean {
-  const words = wordsOf(`${textIn("en", key)} ${textIn("ru", key)}`);
+  const words = wordsOf(inAll(key));
   return tokens.every((token) => token.length >= 2 && words.some((w) => wordScore(token, w) >= 40));
 }
 

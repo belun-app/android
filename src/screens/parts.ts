@@ -1,9 +1,10 @@
 // Pieces shared by the screens: the screen frame, title bars, tool cards, category rows,
 // sections, the "Online" badge.
+import { plural, t } from "../i18n";
 import { type Category, categoryOf, type Tool } from "../lib/catalog";
 import { icon, type IconName } from "../lib/icons";
 import { back, go } from "../lib/router";
-import { el, t, toolCount } from "../lib/ui";
+import { el } from "../lib/ui";
 import { iconButton } from "../lib/widgets";
 
 /** A whole screen: a sticky bar and the content. `tabs` leaves room for the bottom bar. */
@@ -87,7 +88,7 @@ export function categoryRow(cat: Category, count: number, section?: { id: string
     "span",
     { class: "card-text" },
     el("span", { class: "card-title" }, section ? section.label : t(cat.label)),
-    el("span", { class: "card-desc" }, section ? `${t(cat.label)} · ${toolCount(count)}` : toolCount(count)),
+    el("span", { class: "card-desc" }, section ? `${t(cat.label)} · ${plural("count.tools", count)}` : plural("count.tools", count)),
   );
   const card = el("button", { class: "card", type: "button" }, tile(cat.icon), text, icon("chevron", 20));
   card.addEventListener("click", () => go({ name: "category", id: cat.id, section: section?.id }));

@@ -3,7 +3,9 @@
 // sentences, paragraphs, reading time at the English or Russian pace).
 import { countCharacters } from "@belun-app/tool-engines/text/character-counter";
 import { countWords } from "@belun-app/tool-engines/text/word-counter";
-import { el, type Key, lang, locale, t } from "../lib/ui";
+import { formatNumber, type Key, t } from "../i18n";
+import { wordCounterLang } from "../i18n/engine";
+import { el } from "../lib/ui";
 import { debounce, note, privacyNote, siteLink, textField } from "../lib/widgets";
 
 const STATS: Key[] = [
@@ -17,7 +19,7 @@ const STATS: Key[] = [
   "cnt.sms",
 ];
 
-const num = (n: number): string => n.toLocaleString(locale);
+const num = (n: number): string => formatNumber(n);
 
 export function renderCounter(root: HTMLElement): void {
   const input = textField(t("cnt.placeholder"), 8, "cnt-input");
@@ -43,7 +45,7 @@ export function renderCounter(root: HTMLElement): void {
   function update(): void {
     const text = input.value;
     const c = countCharacters(text);
-    const w = countWords(text, lang);
+    const w = countWords(text, wordCounterLang());
     set("cnt.chars", num(c.characters));
     set("cnt.noSpaces", num(c.charactersNoSpaces));
     set("cnt.words", num(w.words));

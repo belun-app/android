@@ -4,9 +4,10 @@
 // already running cannot be cancelled through Haptics; Stop sends a 1 ms pulse, which replaces
 // the running one on most phones, and the rhythms keep every pulse short anyway.
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
+import { type Key, numberFormat, t } from "../i18n";
 import { icon } from "../lib/icons";
 import { onLeave } from "../lib/router";
-import { el, type Key, locale, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { note, privacyNote } from "../lib/widgets";
 
 /** Pulse, pause, pulse, pause, … in milliseconds: even positions vibrate, odd ones wait. */
@@ -36,8 +37,8 @@ const MIN_MS = 50;
 const MAX_MS = 5000;
 
 export function renderVibration(root: HTMLElement): void {
-  const seconds = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const millis = new Intl.NumberFormat(locale);
+  const seconds = numberFormat({ maximumFractionDigits: 1 });
+  const millis = numberFormat();
   let timers: number[] = [];
   let running = false;
 

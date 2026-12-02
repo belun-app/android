@@ -3,11 +3,12 @@
 // filters the tools as you type (name, description and search words, the same matching as
 // Search). The screen belongs to Catalog: the bottom bar stays, with the Catalog tab current,
 // and "back" returns to the list of categories.
+import { t } from "../i18n";
 import { type Category, groupTools, type Tool, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { isHidden } from "../lib/prefs";
 import { searchTools } from "../lib/search";
-import { el, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { iconButton } from "../lib/widgets";
 import { backBar, screen, sectionHead, staggerItems, tile, toolList } from "./parts";
 

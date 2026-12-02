@@ -3,40 +3,20 @@
 // screen says so before anything else. Times are shown in the phone's locale and time zone.
 import { decodeJwt, type JwtClaim } from "@belun-app/tool-engines/dev/jwt-decoder";
 import { relativeParts } from "@belun-app/tool-engines/dev/timestamp-converter";
-import { el, type Key, lang, locale, t } from "../lib/ui";
+import { formatDate, relativeTime, t } from "../i18n";
+import { jwtClaimName, jwtErrorKey } from "../i18n/engine";
+import { el } from "../lib/ui";
 import { debounce, privacyNote, resultRow, siteLink, textField } from "../lib/widgets";
-
-const RU_CLAIMS: Record<string, string> = {
-  iss: "Издатель (iss)",
-  sub: "Субъект (sub)",
-  aud: "Получатель (aud)",
-  exp: "Истекает (exp)",
-  nbf: "Действует с (nbf)",
-  iat: "Выпущен (iat)",
-  jti: "ID токена (jti)",
-};
-
-/** The engine's errors are English sentences; this maps the known ones to app strings. */
-function errorKey(message: string): Key {
-  if (message.includes("three parts")) return "jwt.errParts";
-  if (message.includes("header")) return "jwt.errHeader";
-  if (message.includes("payload")) return "jwt.errPayload";
-  return "jwt.errOther";
-}
 
 function when(ms: number): string {
   const { value, unit } = relativeParts(ms);
-  try {
-    return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(value, unit);
-  } catch {
-    return new Date(ms).toLocaleString(locale);
-  }
+  return relativeTime(value, unit, formatDate(new Date(ms)));
 }
 
 function claimRow(c: JwtClaim): HTMLElement {
-  const name = lang === "ru" ? (RU_CLAIMS[c.key] ?? c.label) : c.label;
+  const name = jwtClaimName(c.key, c.label);
   // time claims: the local date first, the raw number in brackets
-  const value = c.date ? `${new Date(Number(c.value) * 1000).toLocaleString(locale)} (${c.value})` : c.value;
+  const value = c.date ? `${formatDate(new Date(Number(c.value) * 1000))} (${c.value})` : c.value;
   return resultRow(name, value);
 }
 
@@ -56,7 +36,7 @@ export function renderJwt(root: HTMLElement): void {
       return;
     }
     if (r.error) {
-      status.textContent = t(errorKey(r.error));
+      status.textContent = t(jwtErrorKey(r.error));
       status.classList.add("bad");
       return;
     }

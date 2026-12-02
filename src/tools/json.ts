@@ -1,49 +1,17 @@
 // JSON format / minify / validate on the engine of https://belun.app/dev/json-formatter/.
 // Numbers and strings are copied exactly as written; an error comes with line, column, an
-// explanation and the line excerpt with a caret under the problem.
-import {
-  errorExcerpt,
-  fillErrorTemplate,
-  formatJSONWith,
-  type JsonError,
-  type JsonErrorCode,
-} from "@belun-app/tool-engines/dev/json-formatter";
-import { el, lang, t } from "../lib/ui";
+// explanation (in the app language: src/i18n/engine.ts) and the line excerpt with a caret under
+// the problem.
+import { errorExcerpt, formatJSONWith, type JsonError } from "@belun-app/tool-engines/dev/json-formatter";
+import { t } from "../i18n";
+import { jsonErrorText } from "../i18n/engine";
+import { el } from "../lib/ui";
 import { chipRow, copyButton, debounce, privacyNote, siteLink, textField } from "../lib/widgets";
 
 type Mode = "format" | "minify" | "validate";
 
-// The same Russian messages as the site (apps/web/src/tools/json-formatter/strings.ts).
-const ERRORS_RU: Record<JsonErrorCode, string> = {
-  empty: "Поле ввода пустое.",
-  "unexpected-end": "JSON обрывается: закройте его символами {e}.",
-  "trailing-comma": "Висячая запятая: после последнего элемента запятая в JSON не ставится.",
-  "extra-comma": "Лишняя запятая: перед ней нет значения. Удалите её.",
-  "missing-comma": "Пропущена запятая перед {t}.",
-  "missing-colon": "После имени свойства нужно «:», а стоит {t}.",
-  "missing-value": "После «:» нет значения. Укажите его или null.",
-  "single-quote": "Одинарные кавычки не подходят: строки и ключи в JSON берутся в двойные.",
-  "smart-quote": 'Типографская кавычка {t}: в JSON нужны прямые двойные кавычки («"»).',
-  "unquoted-key": "Имя свойства {t} не в двойных кавычках: напишите {e}.",
-  "unquoted-string": "{t} не значение JSON: текст берётся в двойные кавычки, {e}.",
-  "bad-literal": "{t} не JSON: пишите {e} строчными буквами.",
-  "non-json-value": "{t} в JSON недопустимо: используйте null или строку.",
-  comment: "Комментарии (// и /* */) в JSON недопустимы.",
-  "bad-number": "{t} не число JSON: без ведущих нулей, знака +, hex и голой десятичной точки.",
-  "unclosed-string": 'Строка не закрыта: добавьте закрывающую кавычку «"».',
-  "control-char":
-    "Символ {t} внутри строки нужно экранировать (\\n для переноса строки, \\t для табуляции).",
-  "bad-escape":
-    '{t} не escape-последовательность JSON: допустимы \\" \\\\ \\/ \\b \\f \\n \\r \\t и \\uXXXX.',
-  "invisible-char": "Невидимый символ {t} между элементами: замените его обычным пробелом.",
-  "mismatched-bracket": "{t} не закрывает открытую скобку: ожидалась {e}.",
-  "extra-data": "Лишнее {t} после конца JSON. Удалите его или оберните значения в [ ].",
-  "unexpected-char": "Неожиданный символ {t}.",
-};
-
 function explain(error: JsonError): string {
-  const message = lang === "ru" ? fillErrorTemplate(ERRORS_RU[error.code], error) : error.message;
-  return `${t("json.lineCol", { l: error.line, c: error.column })}: ${message}`;
+  return `${t("json.lineCol", { l: error.line, c: error.column })}: ${jsonErrorText(error)}`;
 }
 
 export function renderJson(root: HTMLElement): void {

@@ -1,12 +1,13 @@
 // Search: the field stays at the top, results change on every keystroke. With an empty field
 // it shows recently opened tools and then every tool (or, in a big catalogue, the categories),
 // so the screen is never blank. Typing also finds categories and sub-sections by name.
+import { t } from "../i18n";
 import { catalogCategories, smallCatalogue, TOOLS, type Tool, toolById, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { isHidden, prefs } from "../lib/prefs";
 import { go } from "../lib/router";
 import { searchCategories, searchTools } from "../lib/search";
-import { el, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { iconButton } from "../lib/widgets";
 import { categoryRow, screen, sectionHead, tile, toolList } from "./parts";
 

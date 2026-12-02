@@ -1,7 +1,6 @@
 // Password generator on the engines of https://belun.app/utility/random-password-generator/
 // (unbiased draws from crypto.getRandomValues, at least one character of every chosen set) and
 // the password strength checker (label from patterns, common passwords and entropy).
-import { pluralForm } from "@belun-app/tool-engines/plural";
 import {
   checkPasswordStrength,
   type PasswordLabel,
@@ -12,8 +11,9 @@ import {
   MIN_PASSWORD_LENGTH,
   type PasswordOptions,
 } from "@belun-app/tool-engines/utility/random-password-generator";
+import { type Key, plural, t } from "../i18n";
 import { icon } from "../lib/icons";
-import { el, type Key, lang, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { copyButton, privacyNote, siteLink, toggleChip } from "../lib/widgets";
 
 const LABELS: Record<PasswordLabel, Key> = {
@@ -78,7 +78,7 @@ export function renderPassword(root: HTMLElement): void {
     }
     output.textContent = password;
     const s = checkPasswordStrength(password);
-    const bits = t("pw.entropy", { n: r.entropy, w: pluralForm(r.entropy, t("pw.bitForms"), lang) });
+    const bits = plural("pw.entropy", r.entropy);
     strength.textContent = `${t("pw.strength", { s: t(LABELS[s.label]) })} · ${bits}`;
     strength.dataset.score = String(s.score);
   }

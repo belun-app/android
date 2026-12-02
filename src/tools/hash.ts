@@ -12,8 +12,10 @@ import {
   formatFileSize,
   type HashAlgorithm,
 } from "@belun-app/tool-engines/file/file-hash-checker";
+import { t } from "../i18n";
+import { fileSize } from "../i18n/engine";
 import { icon } from "../lib/icons";
-import { el, lang, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { chipRow, copyButton, privacyNote, resultRow, setSiteLink, siteLink, textField } from "../lib/widgets";
 
 type Algo = keyof HashResult;
@@ -29,15 +31,6 @@ const ALGOS: { id: Algo; label: string }[] = [
 const FILE_ALGOS: HashAlgorithm[] = ["md5", "sha1", "sha256"];
 const CHUNK = 4 * 1024 * 1024;
 const PATHS: Record<Mode, string> = { text: "dev/hash-generator", file: "file/file-hash-checker" };
-const RU_SIZE_UNITS: Record<string, string> = { B: "Б", KB: "КБ", MB: "МБ", GB: "ГБ", TB: "ТБ" };
-
-/** The engine prints "1.50 MB"; Russian wants "1,50 МБ". */
-function fileSize(bytes: number): string {
-  const text = formatFileSize(bytes);
-  if (lang !== "ru") return text;
-  const [num, unit] = text.split(" ");
-  return `${num.replace(".", ",")} ${RU_SIZE_UNITS[unit] ?? unit}`;
-}
 
 function textPanel(): HTMLElement {
   let algo: Algo = "sha256";
@@ -138,7 +131,7 @@ function filePanel(): HTMLElement {
     result = null;
     rows.replaceChildren();
     compare();
-    info.textContent = `${file.name} · ${fileSize(file.size)}`;
+    info.textContent = `${file.name} · ${fileSize(formatFileSize(file.size))}`;
     progress.value = 0;
     progress.hidden = false;
     try {

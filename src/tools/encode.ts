@@ -4,8 +4,9 @@
 import { decodeBase64, encodeBase64 } from "@belun-app/tool-engines/dev/base64";
 import { hexToText, textToHex } from "@belun-app/tool-engines/dev/text-to-hex-converter";
 import { decodeURL, encodeURL } from "@belun-app/tool-engines/dev/url-encoder";
+import { type Key, t } from "../i18n";
 import { icon } from "../lib/icons";
-import { el, type Key, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { chipRow, copyButton, privacyNote, selectChip, setSiteLink, siteLink, textField } from "../lib/widgets";
 
 type Mode = "base64" | "url" | "hex";

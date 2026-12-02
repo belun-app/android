@@ -7,17 +7,14 @@ import {
   type TimestampOptions,
   type TimestampResult,
 } from "@belun-app/tool-engines/dev/timestamp-converter";
-import { el, locale, t } from "../lib/ui";
+import { locale, relativeTime, t } from "../i18n";
+import { el } from "../lib/ui";
 import { chipRow, privacyNote, resultRow, siteLink } from "../lib/widgets";
 
 type Zone = "local" | "utc";
 
 function relative(r: TimestampResult): string {
-  try {
-    return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(r.relativeValue, r.relativeUnit);
-  } catch {
-    return r.relative;
-  }
+  return relativeTime(r.relativeValue, r.relativeUnit, r.relative);
 }
 
 /** Value for <input type=datetime-local>: the wall clock of `date` in local time or in UTC. */

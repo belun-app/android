@@ -1,10 +1,11 @@
 // "Customise Home" (docs/spec-v0.2.md, 4.8), two blocks on one screen: the favourites in their
 // order (the only place tools are reordered) and every tool grouped by category (shown on Home
 // or hidden, favourite or not). Changes are saved at once; "Reset Home" returns the defaults.
+import { plural, t } from "../i18n";
 import { type Category, catalogCategories, pinnedTools, type Tool, toolIds, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { isHidden, isPinned, movePinned, resetHome, setHidden, setPinned } from "../lib/prefs";
-import { el, t, toolCount } from "../lib/ui";
+import { el } from "../lib/ui";
 import { iconButton, note, switchButton, toast } from "../lib/widgets";
 import { backBar, screen, sectionHead, tile } from "./parts";
 
@@ -142,7 +143,7 @@ export function customizeScreen(): HTMLElement {
       "button",
       { class: "cz-group", type: "button", "aria-expanded": String(open), "aria-controls": id },
       el("span", { class: "cz-name" }, t(cat.label)),
-      el("span", { class: "cz-count" }, toolCount(tools.length)),
+      el("span", { class: "cz-count" }, plural("count.tools", tools.length)),
       icon("down", 20),
     );
     head.addEventListener("click", () => {

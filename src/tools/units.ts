@@ -1,6 +1,6 @@
 // Unit converter on the engine of https://belun.app/convert/unit-converter/: the engine's four
 // categories (length, weight, temperature, volume). The engine labels units in English; the
-// Russian names are the site's (apps/web/src/pages/ru/convert/unit-converter.astro).
+// other languages name them in their `engine.units` (src/i18n).
 import {
   type ConversionRow,
   convertUnitsDetailed,
@@ -8,39 +8,11 @@ import {
   type UnitCategory,
   type UnitDef,
 } from "@belun-app/tool-engines/convert/unit-converter";
+import { formatNumber, type Key, t } from "../i18n";
+import { unitName } from "../i18n/engine";
 import { icon } from "../lib/icons";
-import { el, type Key, lang, locale, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { chipRow, copyButton, privacyNote, siteLink } from "../lib/widgets";
-
-const RU_LABELS: Record<string, string> = {
-  mm: "Миллиметры (мм)",
-  cm: "Сантиметры (см)",
-  m: "Метры (м)",
-  km: "Километры (км)",
-  in: "Дюймы (in)",
-  ft: "Футы (ft)",
-  yd: "Ярды (yd)",
-  mi: "Мили (mi)",
-  mg: "Миллиграммы (мг)",
-  g: "Граммы (г)",
-  kg: "Килограммы (кг)",
-  t: "Тонны (т)",
-  oz: "Унции (oz)",
-  lb: "Фунты (lb)",
-  st: "Стоуны (st)",
-  ml: "Миллилитры (мл)",
-  l: "Литры (л)",
-  tsp: "Чайные ложки (US tsp)",
-  tbsp: "Столовые ложки (US tbsp)",
-  fl_oz: "Жидкие унции (fl oz)",
-  cup: "Чашки (US cup)",
-  pt: "Пинты (US pt)",
-  qt: "Кварты (US qt)",
-  gal: "Галлоны (US gal)",
-  c: "Цельсий (°C)",
-  f: "Фаренгейт (°F)",
-  k: "Кельвин (K)",
-};
 
 const CATEGORY_KEYS: Record<UnitCategory, Key> = {
   length: "unit.length",
@@ -56,7 +28,7 @@ const DEFAULTS: Record<UnitCategory, [string, string]> = {
   volume: ["l", "gal"],
 };
 
-const label = (u: UnitDef): string => (lang === "ru" ? (RU_LABELS[u.id] ?? u.label) : u.label);
+const label = (u: UnitDef): string => unitName(u.id, u.label);
 
 /** "Inches (in)" -> "in". */
 const symbol = (u: UnitDef): string => /\(([^)]+)\)$/.exec(label(u))?.[1] ?? u.id;
@@ -65,7 +37,7 @@ const symbol = (u: UnitDef): string => /\(([^)]+)\)$/.exec(label(u))?.[1] ?? u.i
 function amount(row: ConversionRow): string {
   const a = Math.abs(row.amount);
   if (a !== 0 && (a >= 1e6 || a < 1e-4)) return row.value;
-  return row.amount.toLocaleString(locale, { maximumSignificantDigits: 7 });
+  return formatNumber(row.amount, { maximumSignificantDigits: 7 });
 }
 
 export function renderUnits(root: HTMLElement): void {

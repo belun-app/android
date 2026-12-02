@@ -1,10 +1,11 @@
 // Home: the user's tools. Favourites first, in the user's order, then every other tool that is
 // not hidden, in the curated order; as tiles or as a list (Settings). Browsing by category is
 // the Catalog tab; hidden tools stay there, in Search and in Customise.
+import { t } from "../i18n";
 import { brandMark } from "../lib/brand";
 import { otherTools, pinnedTools, toolIds } from "../lib/catalog";
 import { prefs } from "../lib/prefs";
-import { el, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { customizeButton, hiddenFoot, screen, sectionHead, staggerItems, tile, toolList } from "./parts";
 
 // Home's cards rise one after another the first time Home is shown (under the launch story they

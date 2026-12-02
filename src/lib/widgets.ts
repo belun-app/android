@@ -1,8 +1,9 @@
 // Building blocks shared by the screens: text fields, chips, segmented controls, switches, copy
 // buttons, result rows, notes, the toast and the "Same tool on belun.app" link.
+import { active, t } from "../i18n";
 import { copyText } from "./clipboard";
 import { icon, type IconName } from "./icons";
-import { el, lang, t } from "./ui";
+import { el } from "./ui";
 
 export interface Choice<T extends string> {
   id: T;
@@ -178,9 +179,12 @@ export function privacyNote(text: string = t("local")): HTMLParagraphElement {
   return el("p", { class: "note privacy" }, icon("shield", 18), el("span", {}, text));
 }
 
-/** The matching page on the site, in the app language, with the trailing slash the site uses. */
+/**
+ * The matching page on the site, in the app language where the site has it (English otherwise),
+ * with the trailing slash the site uses.
+ */
 export function siteUrl(path: string): string {
-  return `https://belun.app/${lang === "ru" ? "ru/" : ""}${path}${path ? "/" : ""}`;
+  return `https://belun.app/${active.site}${path}${path ? "/" : ""}`;
 }
 
 /**

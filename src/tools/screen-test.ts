@@ -7,9 +7,10 @@
 // every full-screen view at once. In a browser (development) the Fullscreen API is used.
 import { Capacitor, SystemBars } from "@capacitor/core";
 import { cycleIndex, describeScreen } from "@belun-app/tool-engines/system/dead-pixel-test";
+import { type Key, t } from "../i18n";
 import { icon } from "../lib/icons";
 import { closeLayer, onLeave, openLayer } from "../lib/router";
-import { el, type Key, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { chipRow, note, privacyNote, siteLink } from "../lib/widgets";
 
 type Mode = "pixels" | "burn";

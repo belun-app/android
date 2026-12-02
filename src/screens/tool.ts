@@ -2,11 +2,12 @@
 // The body ends the same way in every tool: the privacy line, "Same tool on belun.app" and,
 // added here, "More in <category>", the way to the neighbours for someone who came from
 // Search or a favourite.
+import { t } from "../i18n";
 import { categoryOf, type Tool, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { addRecent, isPinned, setPinned } from "../lib/prefs";
 import { go } from "../lib/router";
-import { el, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { iconButton, toast } from "../lib/widgets";
 import { backBar, screen } from "./parts";
 

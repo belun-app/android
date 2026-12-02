@@ -5,9 +5,10 @@
 // files. The AudioContext is created and resumed inside the tap, as the WebView's autoplay rules
 // want, and the sound stops when the tool closes or the app goes to the background. Between runs
 // the context is suspended, so it does not keep the audio output busy.
+import { type Key, numberFormat, t } from "../i18n";
 import { icon } from "../lib/icons";
 import { onLeave } from "../lib/router";
-import { el, type Key, locale, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { chipRow, note, privacyNote, selectChip } from "../lib/widgets";
 
 type Mode = "pulse" | "sweep" | "stereo";
@@ -103,8 +104,8 @@ function envelope(gain: AudioParam, level: number, from: number, to: number): vo
 }
 
 export function renderSpeakerClean(root: HTMLElement): void {
-  const hz = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const khz = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const hz = numberFormat({ maximumFractionDigits: 0 });
+  const khz = numberFormat({ maximumFractionDigits: 1 });
   let mode: Mode = "pulse";
   let pulseHz = PULSE_HZ;
   let range: RangeId = "wide";

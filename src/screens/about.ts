@@ -1,9 +1,10 @@
 // About: what the app is, what it promises about your data, and where to find the rest.
 import { version } from "../../package.json";
+import { active, type Key, t } from "../i18n";
 import { belunFigure } from "../lib/figure";
 import { icon, type IconName } from "../lib/icons";
 import { onLeave } from "../lib/router";
-import { el, type Key, lang, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { externalLink, note, siteUrl } from "../lib/widgets";
 import { backBar, screen, sectionHead, tile } from "./parts";
 
@@ -118,7 +119,7 @@ export function aboutScreen(): HTMLElement {
     );
   }
 
-  const privacy = `https://belun.app/${lang === "ru" ? "ru/" : ""}privacy/android/`;
+  const privacy = `https://belun.app/${active.site}privacy/android/`;
   const links = el(
     "div",
     { class: "group" },

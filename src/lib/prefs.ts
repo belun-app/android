@@ -5,7 +5,8 @@
 // (older or newer ones) are ignored, and the known ones are always read.
 
 export type ThemeChoice = "system" | "light" | "dark";
-export type LangChoice = "system" | "en" | "ru";
+/** "system" or the code of a language of src/i18n ("en", "ru"); an unknown one counts as "system". */
+export type LangChoice = string;
 export type Layout = "grid" | "list";
 
 export interface Prefs {
@@ -37,6 +38,11 @@ function strings(value: unknown): string[] {
   return [...new Set(value.filter((x): x is string => typeof x === "string"))];
 }
 
+/** A language code as BCP 47 writes it ("de", "pt-BR"), or "system". */
+function langCode(value: unknown): LangChoice {
+  return typeof value === "string" && /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(value) ? value : "system";
+}
+
 function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
 }
@@ -65,7 +71,7 @@ function load(): { saved: Prefs; old: boolean; hiddenCats: string[] } {
         hidden: strings(data.hidden).filter((id) => !pinned.includes(id)),
         recent: strings(data.recent).slice(0, MAX_RECENT),
         theme: oneOf(data.theme, ["system", "light", "dark"], "system"),
-        lang: oneOf(data.lang, ["system", "en", "ru"], "system"),
+        lang: langCode(data.lang),
         layout: oneOf(data.layout, ["grid", "list"], "grid"),
       },
       old: "order" in data || "hiddenCats" in data || "catOrder" in data,

@@ -1,10 +1,11 @@
 // Settings: how Home looks, theme and language, and the way to "About".
 import { version } from "../../package.json";
+import { AVAILABLE, t } from "../i18n";
 import { icon } from "../lib/icons";
 import { type LangChoice, type Layout, prefs, setLang, setLayout, setTheme, type ThemeChoice } from "../lib/prefs";
 import { go } from "../lib/router";
 import { applyTheme } from "../lib/theme";
-import { el, t } from "../lib/ui";
+import { el } from "../lib/ui";
 import { chipRow, externalLink } from "../lib/widgets";
 import { itemRow, screen, sectionHead, tile, titleBar } from "./parts";
 
@@ -49,20 +50,22 @@ export function settingsScreen(): HTMLElement {
     "segmented",
   );
 
+  // "System", then every language in its own name (src/i18n, LOCALES); a segmented control while
+  // they fit, wrapping chips from four choices
+  const languages = [
+    { id: "system", label: t("lang.system") },
+    ...AVAILABLE.map((l) => ({ id: l.code, label: l.name })),
+  ];
   const language = chipRow<LangChoice>(
     t("settings.lang"),
-    [
-      { id: "system", label: t("lang.system") },
-      { id: "en", label: "English" },
-      { id: "ru", label: "Русский" },
-    ],
-    prefs.lang,
+    languages,
+    languages.some((l) => l.id === prefs.lang) ? prefs.lang : "system",
     (id) => {
       setLang(id);
       // every string is picked when the app starts, so start it again in the new language
       location.reload();
     },
-    "segmented",
+    languages.length > 3 ? "chips" : "segmented",
   );
 
   const about = itemRow(

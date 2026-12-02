@@ -1,12 +1,13 @@
 // The app shell: one screen at a time inside #app, the bottom bar with four tabs (Home, Catalog,
 // Search, Settings), and the transition between screens. Design notes: docs/design.md.
 import "./styles.css";
+import { applyDocumentLocale, type Key, t } from "./i18n";
 import { categoryById, toolById, toolsOf } from "./lib/catalog";
 import { icon, type IconName } from "./lib/icons";
 import { launch } from "./lib/launch";
 import { current, type Motion, type Route, routeKey, start, tab, type TabName } from "./lib/router";
 import { applyTheme } from "./lib/theme";
-import { el, type Key, lang, t } from "./lib/ui";
+import { el } from "./lib/ui";
 import { aboutScreen } from "./screens/about";
 import { catalogScreen } from "./screens/catalog";
 import { categoryScreen } from "./screens/category";
@@ -24,7 +25,7 @@ const TABS: { name: TabName; label: Key; icon: IconName }[] = [
 ];
 
 const root = document.documentElement;
-root.lang = lang;
+applyDocumentLocale();
 applyTheme();
 
 const app = document.getElementById("app") as HTMLElement;
