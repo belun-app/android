@@ -1,12 +1,22 @@
-// Settings: how Home looks, theme and language, and the way to "About".
+// Settings: how Home looks and orders its tools, theme and language, and the way to "About".
 import { version } from "../../package.json";
 import { AVAILABLE, t } from "../i18n";
 import { icon } from "../lib/icons";
-import { type LangChoice, type Layout, prefs, setLang, setLayout, setTheme, type ThemeChoice } from "../lib/prefs";
+import {
+  type LangChoice,
+  type Layout,
+  prefs,
+  resetUsage,
+  setByUsage,
+  setLang,
+  setLayout,
+  setTheme,
+  type ThemeChoice,
+} from "../lib/prefs";
 import { go } from "../lib/router";
 import { applyTheme } from "../lib/theme";
 import { el } from "../lib/ui";
-import { chipRow, externalLink } from "../lib/widgets";
+import { chipRow, externalLink, switchButton, toast } from "../lib/widgets";
 import { itemRow, screen, sectionHead, tile, titleBar } from "./parts";
 
 function setting(label: string, control: HTMLElement): HTMLElement {
@@ -34,6 +44,22 @@ export function settingsScreen(): HTMLElement {
     setLayout,
     "segmented",
   );
+
+  // tools opened often move up on Home and in the categories (lib/catalog.ts, rank()); the
+  // counts stay on the phone
+  const byUsage = itemRow(
+    "div",
+    {},
+    "swap",
+    t("settings.byUsage"),
+    t("settings.byUsageDesc"),
+    switchButton(t("settings.byUsage"), prefs.byUsage, setByUsage),
+  );
+  const forget = itemRow("button", { type: "button" }, "reset", t("settings.resetUsage"), t("settings.resetUsageDesc"));
+  forget.addEventListener("click", () => {
+    resetUsage();
+    toast(t("settings.resetUsageDone"));
+  });
 
   const theme = chipRow<ThemeChoice>(
     t("settings.theme"),
@@ -94,7 +120,7 @@ export function settingsScreen(): HTMLElement {
     "main",
     { class: "content" },
     sectionHead(t("settings.home")),
-    el("div", { class: "group" }, customize, setting(t("settings.layout"), layout)),
+    el("div", { class: "group" }, customize, setting(t("settings.layout"), layout), byUsage, forget),
     sectionHead(t("settings.appearance")),
     el("div", { class: "group" }, setting(t("settings.theme"), theme), setting(t("settings.lang"), language)),
     sectionHead(t("settings.app")),

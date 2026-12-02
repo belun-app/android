@@ -6,7 +6,7 @@
 // found, the query is retried as if typed in the other keyboard layout ("[ti" is "хеш"; only the
 // English and Russian layouts are mapped).
 import { type Key, searchLocales, textIn } from "../i18n";
-import { type Category, catalogCategories, type Group, groupTools, TOOLS, type Tool, toolsOf } from "./catalog";
+import { type Category, catalogCategories, type Group, groupTools, TOOLS, type Tool, toolScore, toolsOf } from "./catalog";
 
 interface Entry {
   tool: Tool;
@@ -120,7 +120,8 @@ function run(query: string): Tool[] {
   // "sha-256" typed with a hyphen should also work as one word
   const glued = normalize(query.replace(/-/g, "")).split(" ").filter(Boolean);
   if (tokens.length === 0) return [];
-  const scored: { tool: Tool; score: number; at: number }[] = [];
+  const now = Date.now();
+  const scored: { tool: Tool; score: number; rank: number; at: number }[] = [];
   entries().forEach((entry, at) => {
     let total = 0;
     for (const set of [tokens, glued]) {
@@ -135,9 +136,10 @@ function run(query: string): Tool[] {
       }
       total = Math.max(total, sum / set.length);
     }
-    if (total > 0) scored.push({ tool: entry.tool, score: total, at });
+    if (total > 0) scored.push({ tool: entry.tool, score: total, rank: toolScore(entry.tool, now), at });
   });
-  return scored.sort((a, b) => b.score - a.score || a.at - b.at).map((x) => x.tool);
+  // relevance first; equally good matches by the tools' order (weight and use, catalog.ts)
+  return scored.sort((a, b) => b.score - a.score || b.rank - a.rank || a.at - b.at).map((x) => x.tool);
 }
 
 const EN_KEYS = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";

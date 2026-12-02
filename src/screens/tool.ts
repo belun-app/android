@@ -5,7 +5,7 @@
 import { t } from "../i18n";
 import { categoryOf, type Tool, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
-import { addRecent, isPinned, setPinned } from "../lib/prefs";
+import { addRecent, countOpen, isPinned, setPinned } from "../lib/prefs";
 import { go } from "../lib/router";
 import { el } from "../lib/ui";
 import { iconButton, toast } from "../lib/widgets";
@@ -25,8 +25,10 @@ function moreIn(tool: Tool): HTMLElement | null {
   return row;
 }
 
-export function toolScreen(tool: Tool): HTMLElement {
+/** `opened`: the tool is opened now (not returned to with Back), so the open is counted. */
+export function toolScreen(tool: Tool, opened = true): HTMLElement {
   addRecent(tool.id);
+  if (opened) countOpen(tool.id);
 
   const star = iconButton("star", "", "star");
   const sync = (): void => {

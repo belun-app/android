@@ -100,7 +100,7 @@ is drawn.
 **Home.** Bar: the "b" mark, "Belun Tools" and, under it, the tagline in small grey type ("Free
 tools on your phone" / «Бесплатные инструменты на телефоне», one line at 360 dp). Below, with
 no other header: the favourites in the user's order, then every other tool that is not hidden,
-in the curated order, both as tiles or as a list (Settings, "Tool cards"). With favourites the
+in the order of the tools (below), both as tiles or as a list (Settings, "Tool cards"). With favourites the
 two parts have small headings (Favourites, Other tools); without them Home is one plain list.
 The last line says how many tools are hidden, if any, and leads to Customise.
 
@@ -122,7 +122,21 @@ Matching (`src/lib/search.ts`): every query word must match a word of the title,
 or search words of the tool (in the app language, and in English and Russian whatever the app
 language is; the words are in `src/i18n`): exactly, as a prefix (`sha` → SHA-256), inside a
 word, or with one typo (two for words of eight letters and more: `pasword`, `пороль`). A query typed in the wrong keyboard layout is retried in the
-other one (`[ti` → `хеш`). Title matches rank above keyword matches.
+other one (`[ti` → `хеш`). Title matches rank above keyword matches; equally good matches follow
+the order of the tools.
+
+**Order of the tools** (`src/lib/catalog.ts`). Every tool has a `weight` (0 to 100), one place
+for the default order of Home's other tools, of each category and of equal search matches. The
+seed puts the phone checks first (someone who installed a phone app cares about tools for the
+phone), then demand: belun.app's mobile impressions in Search Console and general Play demand
+(the table and sources are in the comment above `TOOLS`; to be revisited with Play Console's
+search terms). On the phone, the order learns from use, and nothing leaves the phone: each open
+of a tool adds 1 to its count, which halves every 30 days (`usage` in prefs, a score and its
+time per tool); the score is `weight + 40 × opens / (opens + 4)` (one recent open +8, four +20,
+never more than +40). The order uses the counts as they were at the app's start, so nothing
+moves while the app is open. Favourites keep the user's order. Settings: "Order tools by my
+usage" (on by default; off, opens are not counted and the weights alone order the tools) and
+"Reset usage".
 
 **Tool.** Bar: back, name, favourite star. Body, top to bottom: mode (segmented control when
 there are two modes), input, options (chips), result (grey block or a card with its own Copy),
@@ -145,12 +159,14 @@ star and a "show on Home" switch. Rules: a favourite is always shown (making a h
 favourite shows it; hiding a favourite removes the star); a hidden tool stays in Catalogue and
 Search. Categories are not customised. Moving a row animates the swap. "Reset Home" (everything
 shown, no favourites) needs a second tap within three seconds. Everything is saved at once in
-`localStorage` (`belun.prefs.v1`: `pinned`, `hidden`, `recent`, `theme`, `lang`, `layout`);
-unknown fields are ignored. The v0.1 field `order` sorted the favourites once; the first v0.2
+`localStorage` (`belun.prefs.v1`: `pinned`, `hidden`, `recent`, `usage`, `byUsage`, `theme`,
+`lang`, `layout`); unknown fields are ignored, missing ones take their defaults (`usage` and
+`byUsage` came in v0.3: no counts yet, ordering by usage on). The v0.1 field `order` sorted the favourites once; the first v0.2
 fields `hiddenCats` and `catOrder` are dropped, the tools of a hidden category becoming hidden
 tools once.
 
-**Settings.** Home screen (Customise Home, card layout), Appearance (theme: System, Light,
+**Settings.** Home screen (Customise Home, card layout, "Order tools by my usage" switch, "Reset
+usage"), Appearance (theme: System, Light,
 Dark; language: System, English, Русский), App (About, Report a problem).
 
 **About.** Belun, the mascot, waves once at the top (a tap replays it), then the name and

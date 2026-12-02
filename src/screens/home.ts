@@ -1,5 +1,5 @@
 // Home: the user's tools. Favourites first, in the user's order, then every other tool that is
-// not hidden, in the curated order; as tiles or as a list (Settings). Browsing by category is
+// not hidden, by weight and use (rank() in lib/catalog.ts); as tiles or as a list (Settings). Browsing by category is
 // the Catalogue tab; hidden tools stay there, in Search and in Customise.
 import { t } from "../i18n";
 import { brandMark } from "../lib/brand";

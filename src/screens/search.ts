@@ -2,7 +2,7 @@
 // it shows recently opened tools and then every tool (or, in a big catalogue, the categories),
 // so the screen is never blank. Typing also finds categories and sub-sections by name.
 import { t } from "../i18n";
-import { catalogCategories, smallCatalogue, TOOLS, type Tool, toolById, toolsOf } from "../lib/catalog";
+import { catalogCategories, rank, smallCatalogue, TOOLS, type Tool, toolById, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { isHidden, prefs } from "../lib/prefs";
 import { go } from "../lib/router";
@@ -51,7 +51,7 @@ export function searchScreen(): HTMLElement {
       parts.push(sectionHead(t("search.recent")), toolList(recent, "list", { badge: hiddenBadge }));
     }
     if (smallCatalogue()) {
-      parts.push(sectionHead(t("search.allTools")), toolList(TOOLS, "list", { badge: hiddenBadge }));
+      parts.push(sectionHead(t("search.allTools")), toolList(rank(TOOLS), "list", { badge: hiddenBadge }));
     } else {
       const rows = catalogCategories().map((c) => categoryRow(c, toolsOf(c.id).length));
       parts.push(sectionHead(t("search.categories")), categoryRows(rows));

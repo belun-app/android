@@ -53,7 +53,7 @@ let shownKey = "";
 function build(route: Route, motion: Motion): { node: HTMLElement; tabName: TabName | null } {
   if (route.name === "tool") {
     const tool = toolById(route.id ?? "");
-    if (tool) return { node: toolScreen(tool), tabName: null };
+    if (tool) return { node: toolScreen(tool, motion !== "back"), tabName: null };
   }
   // a category belongs to Catalogue: its tab stays current; rows rise on the way in
   if (route.name === "category") {
