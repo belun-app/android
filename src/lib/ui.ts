@@ -107,6 +107,12 @@ const STRINGS = {
     "about.emailDesc": "Questions and bug reports",
     "about.linksNote": "Links open in your browser or mail app.",
     "about.footer": "© {y} belun.app · MIT licence",
+    "about.figure": "Belun waves hello. Tap to see it again.",
+    "about.whyTitle": "Why Belun",
+    "about.whyText":
+      "Belun comes from Belarusian folklore: a white-bearded old man who walks with a staff and a sack and gives people what they need, for free. These tools are made the same way.",
+    "about.whyMark":
+      "The logo is drawn from his two things: the staff is the stem of the letter “b” and the sack is its bowl.",
 
     copy: "Copy",
     copied: "Copied",
@@ -465,6 +471,12 @@ const STRINGS = {
     "about.emailDesc": "Вопросы и сообщения об ошибках",
     "about.linksNote": "Ссылки открываются в браузере или почтовом приложении.",
     "about.footer": "© {y} belun.app · лицензия MIT",
+    "about.figure": "Белун машет рукой. Нажмите, чтобы повторить.",
+    "about.whyTitle": "Почему Belun",
+    "about.whyText":
+      "Белун — персонаж белорусского фольклора: седобородый старик, который ходит с посохом и мешком и бесплатно даёт людям то, что им нужно. Эти инструменты сделаны так же.",
+    "about.whyMark":
+      "Из этих двух вещей нарисован логотип: посох — палочка буквы «b», а мешок — её круглая часть.",
 
     copy: "Копировать",
     copied: "Скопировано",
