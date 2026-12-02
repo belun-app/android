@@ -1607,6 +1607,18 @@ a.item:active {
   transform: translate(-50%, 0);
 }
 
+/* ---------- launch (src/lib/launch.ts; the overlay itself is styled in index.html) ---------- */
+
+/* the bar's own mark and title appear when the overlay's mark and word have landed on them */
+.launch-brand .appbar .brand {
+  visibility: hidden;
+}
+
+/* Home's cards wait under the overlay and rise at the handover */
+.launch-cards .stagger > li {
+  animation-play-state: paused;
+}
+
 /* ---------- motion: transform and opacity only ---------- */
 
 .screen.enter-forward {

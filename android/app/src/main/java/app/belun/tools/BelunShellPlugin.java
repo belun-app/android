@@ -1,0 +1,35 @@
+package app.belun.tools;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+/**
+ * The web layer's line to MainActivity (src/lib/shell.ts): the launch story asks where the
+ * WebView sits relative to the splash, and says when its first frame is on screen, so the
+ * native splash can go.
+ */
+@CapacitorPlugin(name = "BelunShell")
+public class BelunShellPlugin extends Plugin {
+
+    @PluginMethod
+    public void ready(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).endSplash();
+            }
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
+    public void layout(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            JSObject out = new JSObject();
+            out.put("dy", getActivity() instanceof MainActivity ? ((MainActivity) getActivity()).webOffset() : 0.0);
+            call.resolve(out);
+        });
+    }
+}

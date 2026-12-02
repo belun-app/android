@@ -3,7 +3,8 @@
 import "./styles.css";
 import { toolById } from "./lib/catalog";
 import { icon, type IconName } from "./lib/icons";
-import { type Motion, type Route, routeKey, start, tab, type TabName } from "./lib/router";
+import { launch } from "./lib/launch";
+import { current, type Motion, type Route, routeKey, start, tab, type TabName } from "./lib/router";
 import { applyTheme } from "./lib/theme";
 import { el, type Key, lang, t } from "./lib/ui";
 import { aboutScreen } from "./screens/about";
@@ -93,3 +94,11 @@ window.addEventListener("resize", () => {
 });
 
 start(render);
+
+// The launch story plays over Home, which is already drawn under it (src/lib/launch.ts). If
+// anything goes wrong there, the overlay goes away: nothing depends on the story.
+try {
+  launch(current().name === "home");
+} catch {
+  document.getElementById("launch")?.remove();
+}

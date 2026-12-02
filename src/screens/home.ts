@@ -13,8 +13,9 @@ type Filter = CategoryId | "all";
 
 // kept while the app is open, so coming back from a tool returns to the same category
 let filter: Filter = "all";
-// the mark tells its story once per launch; afterwards it is the still "b" (a tap replays it)
-let greeted = false;
+// Home's cards rise one after another the first time Home is shown (under the launch story they
+// wait for its handover, see lib/launch.ts)
+let shown = false;
 
 function customizeButton(label: string): HTMLButtonElement {
   const btn = el("button", { class: "link-btn", type: "button" }, icon("sliders", 18), label);
@@ -87,9 +88,10 @@ export function homeScreen(): HTMLElement {
   // the chosen category may have been emptied in "Customise"
   if (filter !== "all" && !visible.some((x) => x.category === filter)) filter = "all";
 
-  const mark = brandMark(30, !greeted, "belunHomeHit");
-  const firstShow = !greeted;
-  greeted = true;
+  // the still "b": the launch overlay tells the story; a tap replays it here
+  const mark = brandMark(30, false, "belunHomeHit");
+  const firstShow = !shown;
+  shown = true;
 
   const bar = el(
     "header",
