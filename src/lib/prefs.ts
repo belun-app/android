@@ -1,8 +1,8 @@
 // What the user set up, kept in localStorage on the phone: favourites (in their order), hidden
-// tools and categories, the order of the categories on Home, recently opened tools, theme,
-// language and the layout of "All tools". Storage can be missing or broken (private mode,
-// cleared data): everything falls back to the defaults and the app keeps working, it just
-// forgets the choices.
+// tools, recently opened tools, theme, language and the layout of Home (tiles or list). Storage
+// can be missing or broken (private mode, cleared data): everything falls back to the defaults
+// and the app keeps working, it just forgets the choices. Fields this build does not know
+// (older or newer ones) are ignored, and the known ones are always read.
 
 export type ThemeChoice = "system" | "light" | "dark";
 export type LangChoice = "system" | "en" | "ru";
@@ -11,12 +11,8 @@ export type Layout = "grid" | "list";
 export interface Prefs {
   /** Favourites, in the order Home shows them. A favourite is never hidden. */
   pinned: string[];
-  /** Tools taken off Home. They stay in search. */
+  /** Tools taken off Home. They stay in the catalogue and in search. */
   hidden: string[];
-  /** Categories taken off Home. Their tools stay in search and can still be favourites. */
-  hiddenCats: string[];
-  /** Category ids in the user's order; empty means the default order. */
-  catOrder: string[];
   /** Recently opened tools, newest first. */
   recent: string[];
   theme: ThemeChoice;
@@ -30,8 +26,6 @@ const MAX_RECENT = 6;
 const DEFAULTS: Prefs = {
   pinned: [],
   hidden: [],
-  hiddenCats: [],
-  catOrder: [],
   recent: [],
   theme: "system",
   lang: "system",
@@ -47,11 +41,15 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback
   return allowed.includes(value as T) ? (value as T) : fallback;
 }
 
-/** The saved choices, and whether they were saved by v0.1 (with a tool order, now dropped). */
-function load(): { saved: Prefs; old: boolean } {
+/**
+ * The saved choices; whether they hold fields of an older build (v0.1's tool order, the first
+ * v0.2's hidden categories and category order), to be written back without them; and the
+ * categories that build hid, whose tools become hidden tools (catalog.ts, foldHiddenCats).
+ */
+function load(): { saved: Prefs; old: boolean; hiddenCats: string[] } {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { saved: { ...DEFAULTS }, old: false };
+    if (!raw) return { saved: { ...DEFAULTS }, old: false, hiddenCats: [] };
     const data = JSON.parse(raw) as Record<string, unknown>;
     const pinned = strings(data.pinned);
     // v0.1 kept one order for all tools and showed favourites in it; v0.2 orders favourites
@@ -65,17 +63,16 @@ function load(): { saved: Prefs; old: boolean } {
       saved: {
         pinned,
         hidden: strings(data.hidden).filter((id) => !pinned.includes(id)),
-        hiddenCats: strings(data.hiddenCats),
-        catOrder: strings(data.catOrder),
         recent: strings(data.recent).slice(0, MAX_RECENT),
         theme: oneOf(data.theme, ["system", "light", "dark"], "system"),
         lang: oneOf(data.lang, ["system", "en", "ru"], "system"),
         layout: oneOf(data.layout, ["grid", "list"], "grid"),
       },
-      old: "order" in data,
+      old: "order" in data || "hiddenCats" in data || "catOrder" in data,
+      hiddenCats: strings(data.hiddenCats),
     };
   } catch {
-    return { saved: { ...DEFAULTS }, old: false };
+    return { saved: { ...DEFAULTS }, old: false, hiddenCats: [] };
   }
 }
 
@@ -90,12 +87,28 @@ function save(): void {
   }
 }
 
-// written back at once, so the v0.1 order is sorted into the favourites only once
-if (loaded.old) save();
+// written back at once, so the v0.1 order is sorted into the favourites only once; with hidden
+// categories, foldHiddenCats() writes it back after their tools are added to the hidden ones
+if (loaded.old && loaded.hiddenCats.length === 0) save();
+
+/**
+ * The first v0.2 build could hide whole categories; this one hides tools only. The tools of a
+ * category hidden there become hidden tools (favourites stay favourites), so Home shows what it
+ * showed before. Runs once, from catalog.ts, which knows the tools of each category.
+ */
+export function foldHiddenCats(toolsIn: (category: string) => readonly string[]): void {
+  if (loaded.hiddenCats.length === 0) return;
+  for (const cat of loaded.hiddenCats) {
+    for (const id of toolsIn(cat)) {
+      if (!prefs.pinned.includes(id) && !prefs.hidden.includes(id)) prefs.hidden.push(id);
+    }
+  }
+  loaded.hiddenCats = [];
+  save();
+}
 
 export const isPinned = (id: string): boolean => prefs.pinned.includes(id);
 export const isHidden = (id: string): boolean => prefs.hidden.includes(id);
-export const isCatHidden = (id: string): boolean => prefs.hiddenCats.includes(id);
 
 /** Adds a favourite at the end, or removes one. Making a hidden tool a favourite shows it again. */
 export function setPinned(id: string, on: boolean): void {
@@ -117,13 +130,6 @@ export function setHidden(id: string, on: boolean): void {
   save();
 }
 
-/** Hides a whole category from Home or shows it again. */
-export function setCatHidden(id: string, on: boolean): void {
-  prefs.hiddenCats = prefs.hiddenCats.filter((x) => x !== id);
-  if (on) prefs.hiddenCats.push(id);
-  save();
-}
-
 /** Swaps an item of a list with its neighbour; false at the edge. */
 function swap(list: string[], id: string, step: -1 | 1): boolean {
   const from = list.indexOf(id);
@@ -142,35 +148,15 @@ export function movePinned(known: readonly string[], id: string, step: -1 | 1): 
   return true;
 }
 
-/** Category ids in the user's order; unknown saved ids are dropped, others keep the default order. */
-export function orderedCatIds(all: readonly string[]): string[] {
-  const known = prefs.catOrder.filter((id) => all.includes(id));
-  return [...known, ...all.filter((id) => !known.includes(id))];
-}
-
-/** Moves a category one step up (-1) or down (+1) among `shown`, the ones Customise lists. */
-export function moveCat(all: readonly string[], shown: readonly string[], id: string, step: -1 | 1): boolean {
-  const order = orderedCatIds(all);
-  const listed = order.filter((x) => shown.includes(x));
-  if (!swap(listed, id, step)) return false;
-  // categories that are not listed (no tools in this build yet) keep their places
-  let i = 0;
-  prefs.catOrder = order.map((x) => (shown.includes(x) ? (listed[i++] as string) : x));
-  save();
-  return true;
-}
-
 export function addRecent(id: string): void {
   prefs.recent = [id, ...prefs.recent.filter((x) => x !== id)].slice(0, MAX_RECENT);
   save();
 }
 
-/** Back to the default Home: category order, everything shown, no favourites. Recents stay. */
+/** Back to the default Home: every tool shown, no favourites. Recents stay. */
 export function resetHome(): void {
   prefs.pinned = [];
   prefs.hidden = [];
-  prefs.hiddenCats = [];
-  prefs.catOrder = [];
   save();
 }
 

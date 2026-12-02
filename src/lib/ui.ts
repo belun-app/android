@@ -17,13 +17,14 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 
 const STRINGS = {
   en: {
-    "app.title": "Belun",
-    "app.tagline": "Free tools, right on your phone.",
+    "app.title": "Belun Tools",
+    "app.tagline": "Free tools on your phone",
     back: "Back",
     opensBrowser: "opens in the browser",
 
     "nav.label": "Main navigation",
     "nav.home": "Home",
+    "nav.catalog": "Catalog",
     "nav.search": "Search",
     "nav.settings": "Settings",
 
@@ -31,6 +32,7 @@ const STRINGS = {
     "home.categories": "Categories",
     "home.allTools": "All tools",
     "home.favourites": "Favourites",
+    "home.others": "Other tools",
     "home.customize": "Customise",
     "home.hidden": "Hidden tools: {n}",
     "home.emptyTitle": "Home is empty",
@@ -42,17 +44,18 @@ const STRINGS = {
     "count.tools.other": "{n} tools",
 
     "cat.phone": "Phone check",
-    "cat.calc": "Calculators",
-    "cat.convert": "Converters",
+    "cat.calc": "Math",
+    "cat.convert": "Converter",
     "cat.text": "Text",
-    "cat.image": "Images",
-    "cat.files": "PDF & files",
-    "cat.everyday": "Everyday",
+    "cat.image": "Image",
+    "cat.files": "File",
+    "cat.everyday": "Utility",
     "cat.dev": "Developer",
-    "cat.hiddenHere": "Hidden here: {n}",
-    "cat.allHidden": "Everything here is hidden",
-    "cat.allHiddenText": "Turn tools back on in Customise, or find any of them through search.",
-    "cat.jump": "Sections",
+
+    "catalog.filter": "Filter tools",
+    "catalog.filterLabel": "Filter the tools of {category}",
+    "catalog.clear": "Clear the filter",
+    "catalog.noneHint": "Try a shorter word, or use Search: it looks in every category.",
 
     "sec.phone.screen": "Screen and buttons",
     "sec.phone.sound": "Sound and vibration",
@@ -106,7 +109,7 @@ const STRINGS = {
     "settings.title": "Settings",
     "settings.home": "Home screen",
     "settings.customize": "Customise Home",
-    "settings.customizeDesc": "Favourites, categories and hidden tools",
+    "settings.customizeDesc": "Favourites and hidden tools",
     "settings.layout": "Tool cards",
     "layout.grid": "Grid",
     "layout.list": "List",
@@ -123,7 +126,7 @@ const STRINGS = {
     "settings.reportDesc": "Opens your mail app: hello@belun.app",
 
     "customize.title": "Customise Home",
-    "customize.intro": "Choose what Home shows. Hidden tools stay in search.",
+    "customize.intro": "Choose what Home shows. Hidden tools stay in the catalog and in search.",
     "customize.favsEmpty": "Open a tool and tap the star.",
     "customize.tools": "Tools",
     "customize.show": "Show on Home: {name}",
@@ -138,7 +141,7 @@ const STRINGS = {
     "about.title": "About",
     "about.version": "Version {v}",
     "about.lead":
-      "Belun is the app from belun.app. It is one family of free tools: on the website they run in your browser, here they run right on your phone.",
+      "Belun Tools is the app from belun.app. It is one family of free tools: on the website they run in your browser, here they run right on your phone.",
     "about.localTitle": "Works on your phone",
     "about.localText":
       "What you type and the files you open are processed here. A tool that sends anything says so on its screen.",
@@ -431,13 +434,14 @@ const STRINGS = {
     "scr.gradient": "Gradient",
   },
   ru: {
-    "app.title": "Belun",
-    "app.tagline": "Бесплатные инструменты прямо на телефоне.",
+    "app.title": "Belun Tools",
+    "app.tagline": "Бесплатные инструменты на телефоне",
     back: "Назад",
     opensBrowser: "откроется в браузере",
 
     "nav.label": "Основная навигация",
     "nav.home": "Главная",
+    "nav.catalog": "Каталог",
     "nav.search": "Поиск",
     "nav.settings": "Настройки",
 
@@ -445,6 +449,7 @@ const STRINGS = {
     "home.categories": "Категории",
     "home.allTools": "Все инструменты",
     "home.favourites": "Избранное",
+    "home.others": "Другие инструменты",
     "home.customize": "Настроить",
     "home.hidden": "Скрытых инструментов: {n}",
     "home.emptyTitle": "На главной пусто",
@@ -456,17 +461,18 @@ const STRINGS = {
     "count.tools.other": "{n} инструмента",
 
     "cat.phone": "Проверка телефона",
-    "cat.calc": "Калькуляторы",
+    "cat.calc": "Математика",
     "cat.convert": "Конвертеры",
     "cat.text": "Текст",
     "cat.image": "Изображения",
-    "cat.files": "PDF и файлы",
-    "cat.everyday": "На каждый день",
+    "cat.files": "Файлы",
+    "cat.everyday": "Утилиты",
     "cat.dev": "Разработчику",
-    "cat.hiddenHere": "Скрыто здесь: {n}",
-    "cat.allHidden": "Здесь всё скрыто",
-    "cat.allHiddenText": "Включите инструменты в настройке главной или найдите любой через поиск.",
-    "cat.jump": "Разделы",
+
+    "catalog.filter": "Фильтр инструментов",
+    "catalog.filterLabel": "Фильтр инструментов в разделе «{category}»",
+    "catalog.clear": "Очистить фильтр",
+    "catalog.noneHint": "Попробуйте слово покороче или откройте «Поиск»: он ищет во всех разделах.",
 
     "sec.phone.screen": "Экран и кнопки",
     "sec.phone.sound": "Звук и вибрация",
@@ -520,7 +526,7 @@ const STRINGS = {
     "settings.title": "Настройки",
     "settings.home": "Главный экран",
     "settings.customize": "Настроить главную",
-    "settings.customizeDesc": "Избранное, категории и скрытые инструменты",
+    "settings.customizeDesc": "Избранное и скрытые инструменты",
     "settings.layout": "Вид карточек",
     "layout.grid": "Плитка",
     "layout.list": "Список",
@@ -537,7 +543,7 @@ const STRINGS = {
     "settings.reportDesc": "Откроется почта: hello@belun.app",
 
     "customize.title": "Настройка главной",
-    "customize.intro": "Выберите, что показывать на главной. Скрытые инструменты остаются в поиске.",
+    "customize.intro": "Выберите, что показывать на главной. Скрытые инструменты остаются в каталоге и в поиске.",
     "customize.favsEmpty": "Откройте инструмент и нажмите на звёздочку.",
     "customize.tools": "Инструменты",
     "customize.show": "Показывать на главной: {name}",
@@ -552,7 +558,7 @@ const STRINGS = {
     "about.title": "О приложении",
     "about.version": "Версия {v}",
     "about.lead":
-      "Belun — приложение от сайта belun.app. Это одно семейство бесплатных инструментов: на сайте они работают в браузере, здесь — прямо на телефоне.",
+      "Belun Tools — приложение от сайта belun.app. Это одно семейство бесплатных инструментов: на сайте они работают в браузере, здесь — прямо на телефоне.",
     "about.localTitle": "Работает на телефоне",
     "about.localText":
       "То, что вы вводите, и файлы, которые открываете, обрабатываются здесь. Если инструмент что-то отправляет, это написано на его экране.",

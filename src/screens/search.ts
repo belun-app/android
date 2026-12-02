@@ -1,7 +1,7 @@
 // Search: the field stays at the top, results change on every keystroke. With an empty field
 // it shows recently opened tools and then every tool (or, in a big catalogue, the categories),
 // so the screen is never blank. Typing also finds categories and sub-sections by name.
-import { homeCategories, shownIn, smallCatalogue, TOOLS, type Tool, toolById } from "../lib/catalog";
+import { catalogCategories, smallCatalogue, TOOLS, type Tool, toolById, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { isHidden, prefs } from "../lib/prefs";
 import { go } from "../lib/router";
@@ -52,7 +52,7 @@ export function searchScreen(): HTMLElement {
     if (smallCatalogue()) {
       parts.push(sectionHead(t("home.allTools")), toolList(TOOLS, "list", { badge: hiddenBadge }));
     } else {
-      const rows = homeCategories().map((c) => categoryRow(c, shownIn(c.id).length));
+      const rows = catalogCategories().map((c) => categoryRow(c, toolsOf(c.id).length));
       parts.push(sectionHead(t("home.categories")), categoryRows(rows));
     }
     results.replaceChildren(...parts);
@@ -86,7 +86,7 @@ export function searchScreen(): HTMLElement {
       const rows = cats.map((m) =>
         m.group
           ? categoryRow(m.category, m.group.tools.length, { id: m.group.id, label: t(m.group.label) })
-          : categoryRow(m.category, shownIn(m.category.id).length),
+          : categoryRow(m.category, toolsOf(m.category.id).length),
       );
       parts.push(categoryRows(rows));
     }

@@ -11,12 +11,13 @@
 // the same address: "back" closes the layer first and stays in the tool.
 //
 // Addresses (internal for now; the contract for later launcher shortcuts and links from the
-// site): #/ Home, #/c/<category>[/<section>] a category (scrolled to the sub-section), #/all
-// All tools, #/tool/<id>, #/search, #/settings, #/customize, #/about. Depth: Home 0, a category
-// 1, a tool from it 2; "More in <category>" from a tool pushes the category once more.
+// site): #/ Home, #/catalog the Catalog tab, #/c/<category>[/<section>] a category (scrolled to
+// the sub-section), #/tool/<id>, #/search, #/settings, #/customize, #/about. Depth: Home 0, a
+// tab 1, a category opened from Catalog 2, a tool from it 3, so "back" walks tool, category,
+// Catalog, Home; "More in <category>" from a tool pushes the category once more.
 
-export type TabName = "home" | "search" | "settings";
-export type RouteName = TabName | "customize" | "about" | "all" | "tool" | "category";
+export type TabName = "home" | "catalog" | "search" | "settings";
+export type RouteName = TabName | "customize" | "about" | "tool" | "category";
 
 export interface Route {
   name: RouteName;
@@ -32,7 +33,7 @@ export type Motion = "none" | "forward" | "back" | "fade";
 type Render = (route: Route, motion: Motion) => void;
 
 /** Screens whose address is just their name. */
-const PLAIN: readonly RouteName[] = ["home", "search", "settings", "customize", "about", "all"];
+const PLAIN: readonly RouteName[] = ["home", "catalog", "search", "settings", "customize", "about"];
 
 let render: Render = () => {};
 let lastDepth = 0;
@@ -175,9 +176,9 @@ export function back(): void {
 
 /**
  * Switches a bottom tab. Home is the root: other tabs sit one step above it and replace each
- * other, so from any tab "back" leads to Home and from Home out of the app. Category screens and
- * All tools belong to Home (its tab stays current there): the Home tab returns to the first
- * entry, and Search or Settings opened from deeper than one step first goes back to Home, so
+ * other, so from any tab "back" leads to Home and from Home out of the app. Category screens
+ * belong to Catalog (its tab stays current there): the Home tab returns to the first entry, and
+ * a tab tapped deeper than one step (Catalog from inside a category) first goes back to Home, so
  * tabs never pile up.
  */
 export function tab(name: TabName): void {

@@ -3,7 +3,7 @@
 // or its extra keywords. A word matches exactly, as a prefix ("sha" finds SHA-256), inside a
 // word ("code" finds "qrcode"), or with a typo or two ("pasword", "пороль"). When nothing is
 // found, the query is retried as if typed in the other keyboard layout ("[ti" is "хеш").
-import { type Category, type Group, groupTools, homeCategories, shownIn, TOOLS, type Tool } from "./catalog";
+import { type Category, catalogCategories, type Group, groupTools, TOOLS, type Tool, toolsOf } from "./catalog";
 import { type Key, textIn } from "./ui";
 
 interface Entry {
@@ -154,9 +154,9 @@ function runCategories(query: string): CategoryMatch[] {
   const tokens = normalize(query).split(" ").filter(Boolean);
   if (tokens.length === 0) return [];
   const found: CategoryMatch[] = [];
-  for (const category of homeCategories()) {
+  for (const category of catalogCategories()) {
     if (nameMatches(tokens, category.label)) found.push({ category });
-    for (const group of groupTools(category, shownIn(category.id)) ?? []) {
+    for (const group of groupTools(category, toolsOf(category.id)) ?? []) {
       if (group.id !== "other" && nameMatches(tokens, group.label)) found.push({ category, group });
     }
   }
@@ -164,8 +164,8 @@ function runCategories(query: string): CategoryMatch[] {
 }
 
 /**
- * Categories and sub-sections whose name matches the query ("pdf" finds "PDF & files"); shown
- * above the tools. Only those Home shows: a hidden category is not offered here.
+ * Categories and sub-sections whose name matches the query ("text" finds "Text"); shown above
+ * the tools. Only categories of the Catalog tab (with tools in this build).
  */
 export function searchCategories(query: string): CategoryMatch[] {
   const found = runCategories(query);

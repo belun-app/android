@@ -2,7 +2,7 @@
 // The body ends the same way in every tool: the privacy line, "Same tool on belun.app" and,
 // added here, "More in <category>", the way to the neighbours for someone who came from
 // Search or a favourite.
-import { categoryOf, shownIn, type Tool } from "../lib/catalog";
+import { categoryOf, type Tool, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
 import { addRecent, isPinned, setPinned } from "../lib/prefs";
 import { go } from "../lib/router";
@@ -12,7 +12,7 @@ import { backBar, screen } from "./parts";
 
 function moreIn(tool: Tool): HTMLElement | null {
   const cat = categoryOf(tool);
-  if (!shownIn(cat.id).some((x) => x.id !== tool.id)) return null;
+  if (!toolsOf(cat.id).some((x) => x.id !== tool.id)) return null;
   const row = el(
     "button",
     { class: "site-link more-link", type: "button" },

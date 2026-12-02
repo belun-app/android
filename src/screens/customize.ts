@@ -1,20 +1,9 @@
-// "Customise Home" (docs/spec-v0.2.md, 4.8), three blocks on one screen: the favourites in
-// their order (the only place tools are reordered), the categories (shown or hidden, in what
-// order) and every tool grouped by category (shown or hidden, favourite or not). Changes are
-// saved at once; "Reset Home" returns the defaults.
-import { type Category, categoryIds, orderedCategories, pinnedTools, type Tool, toolIds, toolsOf } from "../lib/catalog";
+// "Customise Home" (docs/spec-v0.2.md, 4.8), two blocks on one screen: the favourites in their
+// order (the only place tools are reordered) and every tool grouped by category (shown on Home
+// or hidden, favourite or not). Changes are saved at once; "Reset Home" returns the defaults.
+import { type Category, catalogCategories, pinnedTools, type Tool, toolIds, toolsOf } from "../lib/catalog";
 import { icon } from "../lib/icons";
-import {
-  isCatHidden,
-  isHidden,
-  isPinned,
-  moveCat,
-  movePinned,
-  resetHome,
-  setCatHidden,
-  setHidden,
-  setPinned,
-} from "../lib/prefs";
+import { isHidden, isPinned, movePinned, resetHome, setHidden, setPinned } from "../lib/prefs";
 import { el, t, toolCount } from "../lib/ui";
 import { iconButton, note, switchButton, toast } from "../lib/widgets";
 import { backBar, screen, sectionHead, tile } from "./parts";
@@ -83,7 +72,6 @@ function starToggle(tool: Tool, onChange: (on: boolean) => void): HTMLButtonElem
 
 export function customizeScreen(): HTMLElement {
   const favList = el("ul", { class: "cz" });
-  const catList = el("ul", { class: "cz" });
   /** Brings a tool's row in the Tools block up to date (switch and star). */
   const rowSyncs = new Map<string, () => void>();
 
@@ -115,34 +103,6 @@ export function customizeScreen(): HTMLElement {
       );
     });
     redraw(favList, items, movedId, step);
-  }
-
-  function drawCats(movedId = "", step = 0): void {
-    const cats = orderedCategories();
-    const shown = cats.map((c) => c.id);
-    const items = cats.map((cat, i) => {
-      const name = t(cat.label);
-      const item = el("li", { class: "cz-row", "data-id": cat.id });
-      const sync = (): void => {
-        item.classList.toggle("is-hidden", isCatHidden(cat.id));
-      };
-      const show = switchButton(t("customize.show", { name }), !isCatHidden(cat.id), (on) => {
-        setCatHidden(cat.id, !on);
-        sync();
-      });
-      const move = arrows(name, i === 0, i === cats.length - 1, (s) => {
-        if (moveCat(categoryIds(), shown, cat.id, s)) drawCats(cat.id, s);
-      });
-      item.append(
-        tile(cat.icon, 18, "tile small"),
-        el("span", { class: "cz-name" }, name),
-        move,
-        show,
-      );
-      sync();
-      return item;
-    });
-    redraw(catList, items, movedId, step);
   }
 
   function toolRow(tool: Tool): HTMLElement {
@@ -196,7 +156,7 @@ export function customizeScreen(): HTMLElement {
 
   const collapsed = toolIds().length >= COLLAPSE_FROM;
   const toolsBlock = el("div", { class: "cz-groups" });
-  toolsBlock.append(...orderedCategories().map((c) => toolGroup(c, collapsed)));
+  toolsBlock.append(...catalogCategories().map((c) => toolGroup(c, collapsed)));
 
   const reset = el("button", { class: "btn", type: "button" }, icon("reset", 18));
   const resetLabel = el("span", {}, t("customize.reset"));
@@ -213,7 +173,6 @@ export function customizeScreen(): HTMLElement {
     disarm();
     resetHome();
     drawFavs();
-    drawCats();
     for (const sync of rowSyncs.values()) sync();
     toast(t("customize.resetDone"));
   });
@@ -225,15 +184,12 @@ export function customizeScreen(): HTMLElement {
   }
 
   drawFavs();
-  drawCats();
   const main = el(
     "main",
     { class: "content" },
     note(t("customize.intro"), "lead"),
     sectionHead(t("home.favourites")),
     favList,
-    sectionHead(t("home.categories")),
-    catList,
     sectionHead(t("customize.tools")),
     toolsBlock,
     reset,

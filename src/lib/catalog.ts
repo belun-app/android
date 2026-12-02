@@ -1,6 +1,7 @@
-// The catalogue: every tool with its category, sub-section, icon and search words, and the eight
-// categories of Home (docs/spec-v0.2.md, section 4). A tool belongs to exactly one category;
-// sub-sections are headings inside a category, never a third level.
+// The catalogue: every tool with its category, sub-section, icon and search words, and the
+// categories of the Catalog tab, named as on belun.app (docs/design.md, section 2). A tool
+// belongs to exactly one category; sub-sections are headings inside a category, never a third
+// level. Home shows the user's tools: favourites first, then every tool that is not hidden.
 import { renderCounter } from "../tools/counter";
 import { renderEncode } from "../tools/encode";
 import { renderHash } from "../tools/hash";
@@ -15,7 +16,7 @@ import { renderUnits } from "../tools/units";
 import { renderUuid } from "../tools/uuid";
 import { renderVibration } from "../tools/vibration";
 import type { IconName } from "./icons";
-import { isCatHidden, isHidden, isPinned, orderedCatIds, prefs } from "./prefs";
+import { foldHiddenCats, isHidden, isPinned, prefs } from "./prefs";
 import type { Key } from "./ui";
 
 export type CategoryId = "phone" | "calc" | "convert" | "text" | "image" | "files" | "everyday" | "dev";
@@ -55,26 +56,27 @@ export interface Tool {
 const sections = (cat: string, ids: string): Section[] =>
   ids.split(" ").map((id) => ({ id, label: `sec.${cat}.${id}` as Key }));
 
-// The default order: what is specific to a phone first, the specialist section last. A category
-// with no tools in the build does not exist in the interface.
+// The order of the Catalog tab: what is specific to a phone first, then the site's order (Text,
+// Developer, Math, Image, Utility, Converter, File). A category with no tools in the build does
+// not exist in the interface.
 export const CATEGORIES: readonly Category[] = [
   { id: "phone", label: "cat.phone", icon: "phoneCheck", sections: sections("phone", "screen sound sensors camera") },
-  { id: "calc", label: "cat.calc", icon: "calculator", sections: sections("calc", "everyday money dates study geometry") },
-  { id: "convert", label: "cat.convert", icon: "repeat", sections: [] },
   { id: "text", label: "cat.text", icon: "type", sections: sections("text", "count clean generate") },
+  { id: "dev", label: "cat.dev", icon: "code", sections: sections("dev", "encode format hashes css network web") },
+  { id: "calc", label: "cat.calc", icon: "calculator", sections: sections("calc", "everyday money dates study geometry") },
   { id: "image", label: "cat.image", icon: "image", sections: sections("image", "edit convert create") },
-  { id: "files", label: "cat.files", icon: "file", sections: sections("files", "convert pages sign files") },
   {
     id: "everyday",
     label: "cat.everyday",
     icon: "toolbox",
     sections: sections("everyday", "codes timers random sound notes"),
   },
-  { id: "dev", label: "cat.dev", icon: "code", sections: sections("dev", "encode format hashes css network web") },
+  { id: "convert", label: "cat.convert", icon: "repeat", sections: [] },
+  { id: "files", label: "cat.files", icon: "file", sections: sections("files", "convert pages sign files") },
 ];
 
 // The curated order: inside a category (and a sub-section) tools are listed in this order, most
-// used first. The small "All tools" on Home lists them in this order too.
+// used first. Home lists the tools that are not favourites in this order too.
 export const TOOLS: readonly Tool[] = [
   {
     id: "hash",
@@ -235,9 +237,8 @@ export const TOOLS: readonly Tool[] = [
 
 const IDS: readonly string[] = TOOLS.map((x) => x.id);
 const BY_ID = new Map(TOOLS.map((x) => [x.id, x]));
-const CAT_IDS: readonly string[] = CATEGORIES.map((c) => c.id);
 
-/** Up to this many visible tools, Home lists every tool and hides the Recent row. */
+/** Up to this many tools, Search lists every tool while its field is empty. */
 const SMALL_CATALOGUE = 16;
 
 export const toolIds = (): readonly string[] => IDS;
@@ -248,35 +249,24 @@ export const categoryOf = (tool: Tool): Category => categoryById(tool.category) 
 /** Every tool of a category, in the curated order. */
 export const toolsOf = (id: CategoryId): Tool[] => TOOLS.filter((x) => x.category === id);
 
-/**
- * Shown on Home, in its category and in the counts: a favourite always; any other tool unless
- * it or its category is hidden. Search finds every tool.
- */
-export const isShown = (tool: Tool): boolean =>
-  isPinned(tool.id) || (!isHidden(tool.id) && !isCatHidden(tool.category));
+// categories hidden by the first v0.2 build become hidden tools (prefs.ts)
+foldHiddenCats((cat) => TOOLS.filter((x) => x.category === cat).map((x) => x.id));
 
-export const shownTools = (): Tool[] => TOOLS.filter(isShown);
-export const shownIn = (id: CategoryId): Tool[] => toolsOf(id).filter(isShown);
-export const smallCatalogue = (): boolean => shownTools().length <= SMALL_CATALOGUE;
+/** On Home: a favourite always, any other tool unless it is hidden. Catalog and Search show all. */
+export const isShown = (tool: Tool): boolean => isPinned(tool.id) || !isHidden(tool.id);
 
-/** Categories that have tools in this build, in the user's order. */
-export function orderedCategories(): Category[] {
-  return orderedCatIds(CAT_IDS)
-    .map((id) => categoryById(id) as Category)
-    .filter((c) => toolsOf(c.id).length > 0);
-}
+export const smallCatalogue = (): boolean => TOOLS.length <= SMALL_CATALOGUE;
 
-export const categoryIds = (): readonly string[] => CAT_IDS;
-
-/** Categories with a card on Home: not hidden, with at least one shown tool. */
-export function homeCategories(): Category[] {
-  return orderedCategories().filter((c) => !isCatHidden(c.id) && shownIn(c.id).length > 0);
-}
+/** The Catalog tab: categories that have tools in this build, in their order. */
+export const catalogCategories = (): Category[] => CATEGORIES.filter((c) => toolsOf(c.id).length > 0);
 
 /** Favourites, in the user's order. */
 export function pinnedTools(): Tool[] {
   return prefs.pinned.map((id) => BY_ID.get(id)).filter((x): x is Tool => x !== undefined);
 }
+
+/** Home's other tools: shown, not favourites, in the curated order. */
+export const otherTools = (): Tool[] => TOOLS.filter((x) => !isPinned(x.id) && !isHidden(x.id));
 
 export interface Group {
   id: string;
@@ -285,7 +275,7 @@ export interface Group {
 }
 
 /**
- * The headings of a category screen (spec 4.3): none (null) up to 8 visible tools; from 9, its
+ * The headings of a category screen (spec 4.3): none (null) up to 8 tools; from 9, its
  * sub-sections with 3 tools or more, then "Other" with the rest (not shown when empty).
  */
 export function groupTools(cat: Category, tools: readonly Tool[]): Group[] | null {

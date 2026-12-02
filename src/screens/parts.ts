@@ -1,5 +1,5 @@
-// Pieces shared by the screens: the screen frame, title bars, tool and category cards, sections,
-// list rows, the "Online" badge.
+// Pieces shared by the screens: the screen frame, title bars, tool cards, category rows,
+// sections, the "Online" badge.
 import { type Category, categoryOf, type Tool } from "../lib/catalog";
 import { icon, type IconName } from "../lib/icons";
 import { back, go } from "../lib/router";
@@ -81,60 +81,6 @@ export function staggerItems(root: HTMLElement): void {
   });
 }
 
-/** Favourites and recent tools: 56 px cards with a small tile and the name. */
-export function compactList(tools: readonly Tool[], row = false): HTMLUListElement {
-  const list = el("ul", { class: row ? "tools compact row" : "tools compact" });
-  for (const tool of tools) {
-    const card = el(
-      "button",
-      { class: "card compact-card", type: "button" },
-      tile(tool.icon, 18, "tile small"),
-      el("span", { class: "card-title" }, t(tool.title)),
-    );
-    if (tool.network) card.append(onlineBadge(true));
-    card.addEventListener("click", () => go({ name: "tool", id: tool.id }));
-    list.append(el("li", {}, card));
-  }
-  return list;
-}
-
-/** Names of tools as one line: "Screen test, speaker cleaner, vibration test". */
-function names(tools: readonly Tool[]): string {
-  return tools
-    .map((tool, i) => {
-      const name = t(tool.title);
-      // lower-case later names, but not ones that start with an abbreviation (JSON, QR, UUID)
-      const word = name.split(" ")[0] ?? "";
-      return i > 0 && word.slice(1) === word.slice(1).toLowerCase() ? name[0].toLowerCase() + name.slice(1) : name;
-    })
-    .join(", ");
-}
-
-/**
- * A category on Home. The second line is the count, the tool's name when there is one tool (a
- * tap then opens the tool), or, for the wide card, the names of the first three tools.
- */
-export function categoryCard(cat: Category, tools: readonly Tool[], wide: boolean): HTMLLIElement {
-  const only = tools.length === 1 ? tools[0] : undefined;
-  const second = wide ? names(tools.slice(0, 3)) : only ? t(only.title) : toolCount(tools.length);
-  const card = el(
-    "button",
-    { class: wide ? "cat-card wide" : "cat-card", type: "button" },
-    tile(cat.icon),
-    el(
-      "span",
-      { class: "card-text" },
-      el("span", { class: "card-title" }, t(cat.label)),
-      el("span", { class: "card-desc" }, second),
-    ),
-  );
-  if (wide) card.append(icon("chevron", 20));
-  card.addEventListener("click", () =>
-    go(only ? { name: "tool", id: only.id } : { name: "category", id: cat.id }),
-  );
-  return el("li", { class: wide ? "wide" : "" }, card);
-}
-
 /** A category (or one of its sub-sections) as a list row: icon, name, count. */
 export function categoryRow(cat: Category, count: number, section?: { id: string; label: string }): HTMLLIElement {
   const text = el(
@@ -146,19 +92,6 @@ export function categoryRow(cat: Category, count: number, section?: { id: string
   const card = el("button", { class: "card", type: "button" }, tile(cat.icon), text, icon("chevron", 20));
   card.addEventListener("click", () => go({ name: "category", id: cat.id, section: section?.id }));
   return el("li", {}, card);
-}
-
-/** A bordered 56 px row: a label, a count and a chevron ("All tools 138 ›"). */
-export function rowLink(label: string, count: string, onClick: () => void): HTMLButtonElement {
-  const row = el(
-    "button",
-    { class: "row-link", type: "button" },
-    el("span", { class: "row-link-label" }, label),
-    el("span", { class: "row-link-count" }, count),
-    icon("chevron", 20),
-  );
-  row.addEventListener("click", onClick);
-  return row;
 }
 
 /** A small uppercase heading, as on the site, with an optional action on the right. */

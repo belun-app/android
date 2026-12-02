@@ -1,5 +1,5 @@
-// The app shell: one screen at a time inside #app, the bottom bar with three tabs, and the
-// transition between screens. Design notes: docs/design.md.
+// The app shell: one screen at a time inside #app, the bottom bar with four tabs (Home, Catalog,
+// Search, Settings), and the transition between screens. Design notes: docs/design.md.
 import "./styles.css";
 import { categoryById, toolById, toolsOf } from "./lib/catalog";
 import { icon, type IconName } from "./lib/icons";
@@ -8,7 +8,8 @@ import { current, type Motion, type Route, routeKey, start, tab, type TabName } 
 import { applyTheme } from "./lib/theme";
 import { el, type Key, lang, t } from "./lib/ui";
 import { aboutScreen } from "./screens/about";
-import { allToolsScreen, categoryScreen } from "./screens/category";
+import { catalogScreen } from "./screens/catalog";
+import { categoryScreen } from "./screens/category";
 import { customizeScreen } from "./screens/customize";
 import { homeScreen } from "./screens/home";
 import { searchScreen } from "./screens/search";
@@ -17,6 +18,7 @@ import { toolScreen } from "./screens/tool";
 
 const TABS: { name: TabName; label: Key; icon: IconName }[] = [
   { name: "home", label: "nav.home", icon: "home" },
+  { name: "catalog", label: "nav.catalog", icon: "grid" },
   { name: "search", label: "nav.search", icon: "search" },
   { name: "settings", label: "nav.settings", icon: "settings" },
 ];
@@ -51,16 +53,16 @@ function build(route: Route, motion: Motion): { node: HTMLElement; tabName: TabN
     const tool = toolById(route.id ?? "");
     if (tool) return { node: toolScreen(tool), tabName: null };
   }
-  // a category and All tools belong to Home: its tab stays current; rows rise on the way in
+  // a category belongs to Catalog: its tab stays current; rows rise on the way in
   if (route.name === "category") {
     const cat = categoryById(route.id ?? "");
     const section = route.section;
     const known = !section || section === "other" || cat?.sections.some((s) => s.id === section);
     if (cat && known && toolsOf(cat.id).length > 0) {
-      return { node: categoryScreen(cat, section, motion !== "back"), tabName: "home" };
+      return { node: categoryScreen(cat, section, motion !== "back"), tabName: "catalog" };
     }
   }
-  if (route.name === "all") return { node: allToolsScreen(motion !== "back"), tabName: "home" };
+  if (route.name === "catalog") return { node: catalogScreen(motion !== "back"), tabName: "catalog" };
   if (route.name === "search") return { node: searchScreen(), tabName: "search" };
   if (route.name === "settings") return { node: settingsScreen(), tabName: "settings" };
   if (route.name === "customize") return { node: customizeScreen(), tabName: null };

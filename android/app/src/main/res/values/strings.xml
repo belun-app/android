@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Belun</string>
-    <string name="title_activity_main">Belun</string>
+    <string name="app_name">Belun Tools</string>
+    <string name="title_activity_main">Belun Tools</string>
     <string name="package_name">app.belun.tools</string>
     <string name="custom_url_scheme">app.belun.tools</string>
 </resources>
