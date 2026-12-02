@@ -6,6 +6,9 @@
 // it is 1, and so on. The depth tells a step back from a step forward (for the transition) and
 // lets the Home tab return to the first entry instead of piling Home on top of the stack, so
 // "back" on Home always leaves the app and never loops through old screens.
+//
+// A full-screen layer inside a screen (the screen test's colours) is a history entry too, with
+// the same address: "back" closes the layer first and stays in the tool.
 
 export type TabName = "home" | "search" | "settings";
 export type RouteName = TabName | "customize" | "about" | "tool";
@@ -26,6 +29,44 @@ const NAMES: readonly RouteName[] = ["home", "search", "settings", "customize", 
 let render: Render = () => {};
 let lastDepth = 0;
 let nextMotion: Motion | null = null;
+/** What the current screen asked to run when it goes away (stop sound, vibration, timers). */
+let leaving: (() => void)[] = [];
+/** Closes the open layer; set while a layer's history entry is the current one. */
+let layerClose: (() => void) | null = null;
+
+/** Runs `fn` once when the current screen is replaced by another one. */
+export function onLeave(fn: () => void): void {
+  leaving.push(fn);
+}
+
+function show(route: Route, motion: Motion): void {
+  const fns = leaving;
+  leaving = [];
+  layerClose = null;
+  for (const fn of fns) {
+    try {
+      fn();
+    } catch {
+      // a screen that fails to clean up must not stop the next one from showing
+    }
+  }
+  render(route, motion);
+}
+
+/**
+ * Opens a layer over the current screen as one more history entry, so the Android back button
+ * (MainActivity walks the WebView history) calls `close` instead of leaving the screen.
+ */
+export function openLayer(close: () => void): void {
+  history.pushState({ d: depth() + 1, layer: true }, "");
+  lastDepth = depth();
+  layerClose = close;
+}
+
+/** Closes the open layer from inside the page (a key or a button): the same step back. */
+export function closeLayer(): void {
+  if (layerClose) history.back();
+}
 
 function depth(): number {
   const state = history.state as { d?: unknown } | null;
@@ -60,26 +101,33 @@ export function start(fn: Render): void {
   history.replaceState({ d: depth() }, "");
   lastDepth = depth();
   window.addEventListener("popstate", () => {
+    if (layerClose) {
+      const close = layerClose;
+      layerClose = null;
+      lastDepth = depth();
+      close();
+      return;
+    }
     const d = depth();
     const motion: Motion = nextMotion ?? (d < lastDepth ? "back" : "forward");
     nextMotion = null;
     lastDepth = d;
-    render(current(), motion);
+    show(current(), motion);
   });
-  render(current(), "none");
+  show(current(), "none");
 }
 
 /** Opens a screen on top of the current one. */
 export function go(route: Route, motion: Motion = "forward"): void {
   history.pushState({ d: depth() + 1 }, "", href(route));
   lastDepth = depth();
-  render(route, motion);
+  show(route, motion);
 }
 
 /** Shows another screen in place of the current one: "back" will skip the replaced one. */
 export function replace(route: Route, motion: Motion = "fade"): void {
   history.replaceState({ d: depth() }, "", href(route));
-  render(route, motion);
+  show(route, motion);
 }
 
 /** One step back; from a screen opened directly (nothing behind it) goes Home. */

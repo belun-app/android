@@ -8,14 +8,17 @@ import { renderJson } from "../tools/json";
 import { renderJwt } from "../tools/jwt";
 import { renderPassword } from "../tools/password";
 import { renderQr } from "../tools/qr";
+import { renderScreenTest } from "../tools/screen-test";
+import { renderSpeakerClean } from "../tools/speaker-clean";
 import { renderTimestamp } from "../tools/timestamp";
 import { renderUnits } from "../tools/units";
 import { renderUuid } from "../tools/uuid";
+import { renderVibration } from "../tools/vibration";
 import type { IconName } from "./icons";
 import { isHidden, isPinned, orderedIds } from "./prefs";
 import type { Key } from "./ui";
 
-export type CategoryId = "dev" | "utility" | "text" | "convert";
+export type CategoryId = "dev" | "utility" | "text" | "convert" | "phone";
 
 export interface Category {
   id: CategoryId;
@@ -38,17 +41,20 @@ export interface Tool {
   render: (root: HTMLElement) => void;
 }
 
-// The order of the site's sections. "Phone checks" will be one more entry here (icon
-// "phoneCheck" is already drawn); Home builds its chips from this list.
+// The order of the site's sections, then the checks of the phone itself, which only the app
+// has as a section (the site's dead pixel test sits in its "System" section). Home builds its
+// chips from this list.
 export const CATEGORIES: readonly Category[] = [
   { id: "dev", label: "cat.dev", icon: "code" },
   { id: "utility", label: "cat.utility", icon: "toolbox" },
   { id: "text", label: "cat.text", icon: "type" },
   { id: "convert", label: "cat.convert", icon: "repeat" },
+  { id: "phone", label: "cat.phone", icon: "phoneCheck" },
 ];
 
-// The ten v1 utilities of docs/mobile/android-v1-spec.md (site repo), §2.1, in that order: it
-// is the default order on Home.
+// The ten v1 utilities of docs/mobile/android-v1-spec.md (site repo), §2.1, in that order, then
+// the phone checks: it is the default order on Home (an update adds new tools at the end of a
+// saved order).
 export const TOOLS: readonly Tool[] = [
   {
     id: "hash",
@@ -157,6 +163,40 @@ export const TOOLS: readonly Tool[] = [
       "jwt token json web token bearer decode payload header exp claims " +
       "токен жвт джейвити джот декодер срок действия",
     render: renderJwt,
+  },
+  {
+    id: "vibration",
+    category: "phone",
+    icon: "vibration",
+    title: "vib.title",
+    desc: "vib.desc",
+    keywords:
+      "vibration vibrate vibro vibrator motor haptic haptics buzz rumble sos test check " +
+      "вибро вибрация вибромотор виброотклик вибрирует мотор тактильный отклик жужжит тест проверка",
+    render: renderVibration,
+  },
+  {
+    id: "speaker-clean",
+    category: "phone",
+    icon: "speaker",
+    title: "spk.title",
+    desc: "spk.desc",
+    keywords:
+      "speaker loudspeaker water eject clean cleaner sound audio dust 165 hz tone stereo left right " +
+      "sweep rattle muffled test динамик спикер вода очистка почистить выгнать воду звук пыль тон " +
+      "стерео левый правый частота хрипит дребезжит глухой тест проверка",
+    render: renderSpeakerClean,
+  },
+  {
+    id: "screen-test",
+    category: "phone",
+    icon: "screenTest",
+    title: "scr.title",
+    desc: "scr.desc",
+    keywords:
+      "dead pixel pixels stuck hot screen display test burn-in burn oled amoled lcd colour color " +
+      "битые пиксели битый пиксель экран дисплей засвет выгорание матрица цвет заливка тест проверка",
+    render: renderScreenTest,
   },
 ];
 

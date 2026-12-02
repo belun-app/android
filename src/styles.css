@@ -1433,6 +1433,109 @@ a.item:active {
   opacity: 0.45;
 }
 
+/* ---------- phone checks ---------- */
+
+/* equal buttons in rows: two per row by default, three or four for short labels */
+.btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.btn-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.btn-grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.btn-grid > .btn {
+  padding: 0 8px;
+  text-align: center;
+}
+
+.btn-grid.cols-4 > .btn {
+  padding: 0 4px;
+  font-size: 14px;
+}
+
+/* what is playing right now: the tone, the channel, the frequency of the sweep */
+.readout {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--fill);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.tips {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+
+/* the screen test: one colour over everything, under the status and navigation bars too */
+.screen-layer {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  overflow: hidden;
+  background: #000000;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  outline: none;
+}
+
+/* twice as wide as the screen and slowly shifted: black, white, black */
+.layer-gradient {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  background: linear-gradient(90deg, #000000, #ffffff 50%, #000000);
+  animation: drift 24s linear infinite alternate;
+}
+
+.layer-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: calc(100% - 48px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.72);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 400ms linear;
+}
+
+.layer-hint.gone {
+  opacity: 0;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 /* ---------- toast ---------- */
 
 .toast {
@@ -1556,5 +1659,10 @@ a.item:active {
 
   .belun-mark .belun-mark-rest {
     opacity: 1 !important;
+  }
+
+  /* the burn-in gradient stands still */
+  .layer-gradient {
+    animation: none !important;
   }
 }

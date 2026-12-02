@@ -41,6 +41,9 @@ const ICONS = {
   reset: '<path d="M5 9.2A7.5 7.5 0 1 1 5.5 15.75"/><path d="M5 4.7v4.5h4.5"/>',
   file: '<path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5z"/><path d="M13.5 3.5v5h5"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  play: '<path d="M8 5.5v13a.6.6 0 0 0 .9.5l10.2-6.5a.6.6 0 0 0 0-1L8.9 5a.6.6 0 0 0-.9.5z"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>',
+  expand: '<path d="M4 9V4h5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M9 20H4v-5"/>',
 
   // tools
   hash: '<path d="M9.5 4 8 20"/><path d="M16 4l-1.5 16"/><path d="M4.5 9H20"/><path d="M4 15h15.5"/>',
@@ -55,6 +58,12 @@ const ICONS = {
     '<g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3"/><path d="M10.2 8v4.5"/><path d="M13.8 8v3"/><path d="M17.5 8v4.5"/></g>',
   ticket:
     '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z"/><path d="M14.5 6v2"/><path d="M14.5 11v2"/><path d="M14.5 16v2"/>',
+  vibration:
+    '<rect x="8" y="4.5" width="8" height="15" rx="1.75"/><path d="m4.5 8.5-1.5 1.75 1.5 1.75-1.5 1.75 1.5 1.75"/><path d="m19.5 8.5 1.5 1.75-1.5 1.75 1.5 1.75-1.5 1.75"/>',
+  speaker:
+    '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.25a4 4 0 0 1 0 5.5"/><path d="M18.25 6.5a8 8 0 0 1 0 11"/>',
+  screenTest:
+    '<rect x="6" y="2.75" width="12" height="18.5" rx="2"/><rect x="9.75" y="9.75" width="4.5" height="4.5" rx="0.75"/>',
 
   // categories
   toolbox:
@@ -62,7 +71,6 @@ const ICONS = {
   type: '<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
   repeat:
     '<path d="M4 11V9.5A2.5 2.5 0 0 1 6.5 7H19"/><path d="m16 4 3 3-3 3"/><path d="M20 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5"/><path d="m8 14-3 3 3 3"/>',
-  // reserved for the "Phone checks" category that ships after v0.1
   phoneCheck: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="m9.8 12 1.6 1.6 2.8-3"/>',
 } as const;
 

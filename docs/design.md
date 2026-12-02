@@ -36,17 +36,18 @@ section with the same name.
 | Utility / Утилиты | `toolbox` | Password generator, QR code generator |
 | Text / Текст | `type` | Character and word counter |
 | Converters / Конвертеры | `repeat` | Unit converter |
+| Phone check / Проверка телефона | `phoneCheck` | Vibration test, Speaker cleaner, Screen test |
 
-**Phone checks** (later version) becomes a fifth entry of `CATEGORIES` in `src/lib/catalog.ts`:
-it gets its own chip and section on Home, and its "Check everything" card goes above the grid.
-The `phoneCheck` icon is already drawn. Until then Home does not mention it; About has one line.
+Phone check is the one category the site does not have as a section (its dead pixel test lives in
+"System"), so only the screen test links to the site. It has a chip and cards like the others; a
+"Check everything" card above the grid can come once there are more checks.
 
 ## 3. Navigation
 
 **Bottom bar with three tabs: Home, Search, Settings.**
 
 - Three, not four. Favourites are the first section of Home: a separate tab would be empty on
-  day one and would repeat Home once it is filled (there are ten tools).
+  day one and would repeat Home once it is filled (there are thirteen tools).
 - Search is a tab, not only a field: it is reachable from any tab with the thumb and opens with
   the keyboard already up. Home also has a search bar at the top that leads to the same tab.
 - Tools, Customise Home and About are full-screen with a back arrow, without the bottom bar:
@@ -60,13 +61,18 @@ entry instead of adding one, so back on Home closes the app and never loops. The
 button and gesture are wired to the WebView history in `MainActivity`. Coming back restores
 the scroll position, the chosen category and the search query.
 
+A full-screen layer inside a tool (the screen test's colours) is one more history entry with the
+same address (`openLayer` in the router): Back closes the layer and stays in the tool. A screen
+that plays sound or vibration registers `onLeave`, which the router runs before the next screen
+is drawn.
+
 ## 4. Screens
 
 **Home.** Bar: the "b" mark and "Belun Tools". Below: the tagline, a search bar (opens the
 Search tab), category chips in one scrolling row (All, then the categories that have visible
 tools), then the tools: "Favourites" first when there are any, then "All tools" with a
 "Customise" button on the right. A chip shows one category. The default card layout is a grid
-of two columns (icon, name, category): all ten tools fit on one screen. Settings can switch it
+of two columns (icon, name, category): the ten utilities fit on one screen. Settings can switch it
 to a list (icon, name, description). The last line says how many tools are hidden, if any.
 
 **Search.** The field stays at the top. Empty: "Recent" (last six opened tools) and "All
@@ -84,6 +90,15 @@ there are two modes), input, options (chips), result (grey block or a card with 
 actions, the privacy line with a shield, "Same tool on belun.app". The tools' logic is as it
 was.
 
+**Phone checks.** Same frame. Buttons that start something sit in equal grids (`.btn-grid`, two
+to four per row); a running sound or rhythm has one Stop and a status line (`aria-live`). Vibration
+test: single pulses, rhythms made of short pulses, the haptic styles, any length up to 5 s.
+Speaker cleaner: three modes in a segmented control (clean 165 Hz, left / right, sweep), a large
+readout of what is playing and a progress bar; it stops on leaving the tool or the app. Screen
+test: two modes (dead pixels, burn-in) and Start, which covers everything with colour (the system
+bars hidden); a hint shows for 2 s on the first colour, then there is no interface at all; a tap
+gives the next colour, Back closes it.
+
 **Customise Home.** One card per tool: icon, name, category and a switch "show on Home"; below,
 a "Favourite" toggle and up and down arrows. Rules: a favourite is always shown (making a hidden
 tool a favourite shows it; hiding a favourite removes the star). Moving a card animates the
@@ -94,7 +109,7 @@ swap. "Reset Home" needs a second tap within three seconds. Everything is saved 
 Dark; language: System, English, Русский), App (About, Report a problem).
 
 **About.** The mark (plays its story), name, version; four facts (no internet permission; no
-ads or account; same code as the site; phone checks come later); links: belun.app, privacy
+ads or account; same code as the site; more phone checks come later); links: belun.app, privacy
 policy, source code, hello@belun.app. Links open in the browser or the mail app.
 
 ## 5. Components
@@ -123,12 +138,13 @@ Drawn for the app in `src/lib/icons.ts`: 24 × 24 grid, 1.75 px stroke, round ca
 - Interface: `back`, `chevron`, `up`, `down`, `search`, `star`, `home`, `settings`, `sliders`,
   `copy`, `check`, `close`, `share` (reserved for Share), `external`, `info`, `shield`,
   `offline`, `sun`, `moon`, `phone`, `grid`, `list`, `mail`, `code`, `globe`, `refresh`, `swap`,
-  `reset`, `file`, `clock`.
+  `reset`, `file`, `clock`, `play`, `stop`, `expand`.
 - Tools: `hash` (Hash generator), `key` (Password generator), `transfer` (Encode and decode),
   `tag` (UUID generator), `braces` (JSON formatter), `qr` (QR code generator), `lines`
   (Character and word counter), `clock` (Unix timestamp), `ruler` (Unit converter), `ticket`
-  (JWT decoder).
-- Categories: `code`, `toolbox`, `type`, `repeat`; `phoneCheck` is reserved for Phone checks.
+  (JWT decoder), `vibration` (Vibration test), `speaker` (Speaker cleaner), `screenTest` (Screen
+  test).
+- Categories: `code`, `toolbox`, `type`, `repeat`, `phoneCheck`.
 
 ## 7. Motion
 
@@ -149,7 +165,7 @@ Easing for everything that moves: `cubic-bezier(0.2, 0.7, 0.2, 1)`. Only `transf
 | Brand mark | the site's story (the sack falls and becomes the "b") once per launch on Home and on About; a tap replays it | 1.3 s |
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): screens change at once, no stagger, no
-pops, no reorder slide; the mark is the still "b". Nothing depends on an animation to be
+pops, no reorder slide; the mark is the still "b"; the burn-in gradient stands still. Nothing depends on an animation to be
 understood.
 
 ## 8. Tokens

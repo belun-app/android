@@ -20,7 +20,15 @@ Work in progress: the app is not in Google Play yet.
 9. Unit converter: length, weight, temperature, volume
 10. JWT decoder (the signature is not verified)
 
-Each tool screen links to the same tool on belun.app; the link opens in your browser, because
+## Phone checks
+
+1. Vibration test: short and long pulses, rhythms (double tap, heartbeat, SOS), haptic feedback
+   styles and a pulse of any length up to 5 seconds
+2. Speaker cleaner: a 165 Hz tone that can help push water or dust out of the speaker, a left and
+   right channel check and a 100 Hz to 10 kHz sweep for rattles
+3. Screen test: full-screen colours for dead and stuck pixels, grey and a gradient for burn-in
+
+Each utility (and the screen test) links to the same tool on belun.app; the link opens in your browser, because
 the app itself has no internet access.
 
 The calculation code comes from [@belun-app/tool-engines](https://github.com/belun-app/tool-engines),
