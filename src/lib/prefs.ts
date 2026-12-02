@@ -230,11 +230,20 @@ export function setByUsage(on: boolean): void {
   save();
 }
 
-/** Forgets every count: the default order shows at once. */
+/** Forgets every count and the recently opened tools: the default order shows at once. */
 export function resetUsage(): void {
   prefs.usage = {};
+  prefs.recent = [];
   startUsage = {};
   save();
+}
+
+/**
+ * Takes a new snapshot of the usage for the order of the tools (see startUsage). Called when the
+ * app comes back after a long time in the background, which counts as a new start.
+ */
+export function refreshUsageSnapshot(): void {
+  startUsage = { ...prefs.usage };
 }
 
 export function addRecent(id: string): void {

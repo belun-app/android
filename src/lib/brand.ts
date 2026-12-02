@@ -50,3 +50,28 @@ export function brandMark(size: number, autoplay: boolean, hitId = "belunMarkHit
   svg.innerHTML = markup;
   return svg;
 }
+
+/**
+ * The launch's copy of the splash icon's last frame (src/lib/intro.ts), as two still layers (no
+ * SMIL, no tap target): `glyph`, the finished "b" in the ink colour with no tile, as the native
+ * splash ends on it; `tile`, the mark as Home's bar shows it (the "b" on its tile), which fades in
+ * over the glyph as the "b" lands there. Both fill their box (CSS sizes them).
+ */
+export function launchMarkLayers(): { glyph: SVGSVGElement; tile: SVGSVGElement } {
+  const still = (): SVGSVGElement => {
+    const svg = brandMark(1, false, "belunLaunchHit");
+    for (const node of svg.querySelectorAll("animate, animateTransform, .belun-mark-hit, .belun-mark-rest")) {
+      node.remove();
+    }
+    svg.removeAttribute("width");
+    svg.removeAttribute("height");
+    svg.setAttribute("class", "launch-layer");
+    return svg;
+  };
+  const glyph = still();
+  glyph.querySelector(".bm-tile")?.remove();
+  glyph.classList.add("launch-glyph");
+  const tile = still();
+  tile.classList.add("launch-tile");
+  return { glyph, tile };
+}

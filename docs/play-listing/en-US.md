@@ -52,7 +52,7 @@ Privacy
 - No sign-up.
 - No analytics and no crash-reporting code.
 - No unnecessary permissions. The app asks for a permission only when a tool needs it, at the moment you start that tool.
-- Settings and favourites are stored on your phone and are removed when you uninstall the app.
+- Settings and favourites are stored on your phone and are removed when you uninstall the app. The order of the tools adapts to the ones you open most; that too stays on your phone.
 
 Open source
 

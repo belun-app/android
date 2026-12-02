@@ -133,10 +133,14 @@ phone), then demand: belun.app's mobile impressions in Search Console and genera
 search terms). On the phone, the order learns from use, and nothing leaves the phone: each open
 of a tool adds 1 to its count, which halves every 30 days (`usage` in prefs, a score and its
 time per tool); the score is `weight + 40 × opens / (opens + 4)` (one recent open +8, four +20,
-never more than +40). The order uses the counts as they were at the app's start, so nothing
-moves while the app is open. Favourites keep the user's order. Settings: "Order tools by my
-usage" (on by default; off, opens are not counted and the weights alone order the tools) and
-"Reset usage".
+never more than +40). An open is a tool opened from somewhere; coming back to it with Back or
+drawing it again after a reload (the language switch) does not count. The order uses the counts
+as they were at the app's start, so nothing moves while the app is open; a return after 30
+minutes or more in the background counts as a start (Home, if shown, is drawn again). Favourites
+keep the user's order. Settings: "Order tools by my usage" (on by default; off, opens are not
+counted and the weights alone order the tools; a tap anywhere on the row flips the switch) and
+"Reset usage" (forgets the counts and the recently opened tools of Search; a second tap within
+three seconds, like "Reset Home").
 
 **Tool.** Bar: back, name, favourite star. Body, top to bottom: mode (segmented control when
 there are two modes), input, options (chips), result (grey block or a card with its own Copy),
@@ -233,7 +237,7 @@ Easing for everything that moves: `cubic-bezier(0.2, 0.7, 0.2, 1)`. Only `transf
 | Switch | the thumb slides | 180 ms |
 | Reorder | the two cards slide to their new places | 200 ms |
 | Launch story | the native splash icon: the sack falls, leans on the staff and becomes the "b" (an AnimatedVectorDrawable built from the mark's SMIL keyframes, `res/drawable-v31/splash_mark.xml`, played by the system while the WebView starts; Android 8 to 11 show the finished "b" still). The splash stays until Home is drawn (at most 3 s), lets the story reach the "b" and fades out | 900 ms story, 180 ms fade |
-| Launch intro | as the splash fades: Home's title and tagline fade in (rise 4 px), the first cards rise; once per cold start, Home only, nothing after a reload (`src/lib/intro.ts`) | title 240 ms, cards 200 ms 10 ms apart, 290 ms in all |
+| Launch intro | a still copy of the splash's "b" waits under the splash where its icon ends (MainActivity reports the icon's centre), so the splash fades out over the same picture; "Belun Tools" fades in and rises 10 px under it, then the "b" and the name fly onto Home's mark and title (transform and opacity only; the mark's tile fades in on the way) while the first cards rise and the tagline fades in. Once per cold start, Home only, nothing after a reload; a tap skips it (`src/lib/intro.ts`) | name 250 ms, flight 300 ms, cards 200 ms 10 ms apart from 250 ms, tagline 200 ms from 400 ms; about 600 ms in all |
 | Brand mark | the still "b" in Home's bar; a tap replays the story | 1.3 s |
 | Mascot | one greeting per visit of About (wave, two taps of the staff), a tap replays it, stops on leaving | 3.8 s |
 

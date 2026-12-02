@@ -1,6 +1,8 @@
 package app.belun.tools;
 
+import android.animation.ObjectAnimator;
 import android.content.res.Configuration;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -17,6 +19,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.JSObject;
 
 public class MainActivity extends BridgeActivity {
 
@@ -26,8 +29,23 @@ public class MainActivity extends BridgeActivity {
     private static final long EXIT_MS = 180;
     /** The longest the exit waits for the story of the splash icon (900 ms) to reach its end. */
     private static final long STORY_WAIT_CAP_MS = 1000;
-    /** The longest a ready() call waits for the splash view before it is answered anyway. */
-    private static final long ANSWER_CAP_MS = 600;
+    /**
+     * The longest a ready() call waits for the splash view before it is answered anyway. The
+     * view normally arrives with the first frame, before ready(); if it has not come by then,
+     * there is most likely no splash on this start, and Home should not wait unseen.
+     */
+    private static final long ANSWER_CAP_MS = 100;
+
+    /** An answer to the web layer's ready() call (BelunShellPlugin). */
+    interface ReadyAnswer {
+        /**
+         * `handover`: {"splash": true, "cx", "cy", "w", "h", "density"} when the splash starts to
+         * fade out now, with its icon view's centre in physical pixels from the WebView's top
+         * left corner and the view's size (src/lib/intro.ts puts the web copy of the "b" there);
+         * or {"splash": false} when no splash is fading out for this answer.
+         */
+        void run(JSObject handover);
+    }
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable splashCap = this::webDrawn;
@@ -41,7 +59,7 @@ public class MainActivity extends BridgeActivity {
     /** The splash has started to fade out (or is gone). */
     private boolean fading;
     /** The web layer's ready() calls, answered when the splash starts to leave. */
-    private final ArrayList<Runnable> answers = new ArrayList<>();
+    private final ArrayList<ReadyAnswer> answers = new ArrayList<>();
     /** The app's theme as the web layer last said it ("light", "dark" or "system"). */
     private String webTheme = "system";
 
@@ -108,13 +126,13 @@ public class MainActivity extends BridgeActivity {
 
     /**
      * The web layer's ready(): Home is drawn. `answer` runs when the splash starts to fade out, so
-     * the web layer's own fade-in plays as the splash fades; at once if it is fading or gone, and
-     * at most ANSWER_CAP_MS later if the splash library has not handed its view over yet.
-     * Main thread.
+     * the web layer's launch (the name, Home's cards) plays as the splash fades; at once if it is
+     * fading or gone, and at most ANSWER_CAP_MS later if the splash library has not handed its
+     * view over yet (both without a splash to hand over). Main thread.
      */
-    void webReady(Runnable answer) {
+    void webReady(ReadyAnswer answer) {
         if (fading) {
-            answer.run();
+            answer.run(noSplash());
             return;
         }
         answers.add(answer);
@@ -126,12 +144,46 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void flushAnswers() {
+        flushAnswers(noSplash());
+    }
+
+    private void flushAnswers(JSObject handover) {
         handler.removeCallbacks(flushAnswers);
-        ArrayList<Runnable> due = new ArrayList<>(answers);
+        ArrayList<ReadyAnswer> due = new ArrayList<>(answers);
         answers.clear();
-        for (Runnable r : due) {
-            r.run();
+        for (ReadyAnswer r : due) {
+            r.run(handover);
         }
+    }
+
+    private static JSObject noSplash() {
+        JSObject handover = new JSObject();
+        handover.put("splash", false);
+        return handover;
+    }
+
+    /**
+     * Where the splash icon is, for the web copy of the "b": the centre of the icon view in
+     * physical pixels from the WebView's top left corner, the view's size and the density.
+     * Without an icon view (or before layout) only {"splash": true}: the web layer then uses the
+     * middle of the window, where the splash centres its icon.
+     */
+    private JSObject handover(View iconView) {
+        JSObject handover = new JSObject();
+        handover.put("splash", true);
+        Bridge bridge = getBridge();
+        WebView webView = bridge != null ? bridge.getWebView() : null;
+        if (iconView == null || webView == null || iconView.getWidth() == 0) return handover;
+        int[] icon = new int[2];
+        int[] web = new int[2];
+        iconView.getLocationOnScreen(icon);
+        webView.getLocationOnScreen(web);
+        handover.put("cx", icon[0] - web[0] + iconView.getWidth() / 2.0);
+        handover.put("cy", icon[1] - web[1] + iconView.getHeight() / 2.0);
+        handover.put("w", iconView.getWidth());
+        handover.put("h", iconView.getHeight());
+        handover.put("density", (double) getResources().getDisplayMetrics().density);
+        return handover;
     }
 
     /**
@@ -153,9 +205,6 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void fadeOut(SplashScreenViewProvider view) {
-        // the web layer starts its fade-in of Home's title and cards now (src/lib/intro.ts)
-        fading = true;
-        flushAnswers();
         View splash = view.getView();
         View iconView = null;
         try {
@@ -163,10 +212,21 @@ public class MainActivity extends BridgeActivity {
         } catch (RuntimeException e) {
             // no icon view on this version: the whole splash fades
         }
+        // the web layer puts its copy of the "b" where the icon is and starts the launch (the
+        // name, then Home's cards) now, under the fading splash (src/lib/intro.ts)
+        fading = true;
+        flushAnswers(handover(iconView));
         PathInterpolator ease = new PathInterpolator(0.2f, 0.7f, 0.2f, 1f);
-        // the icon may be drawn on a surface of its own (Android 12 and later): fade it too
-        if (iconView != null) {
-            iconView.animate().alpha(0f).setDuration(EXIT_MS).setInterpolator(ease).start();
+        // Android 12 and later draw the animated icon on a SurfaceView of its own, which the
+        // parent's alpha does not reach, and ViewPropertyAnimator does not call setAlpha() on
+        // it: an ObjectAnimator on View.ALPHA does, and SurfaceView passes that to its surface.
+        // Below Android 12 the icon is a plain ImageView inside the splash view, so fading the
+        // parent is enough.
+        if (iconView != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ObjectAnimator iconFade = ObjectAnimator.ofFloat(iconView, View.ALPHA, 0f);
+            iconFade.setDuration(EXIT_MS);
+            iconFade.setInterpolator(ease);
+            iconFade.start();
         }
         splash.animate()
             .alpha(0f)

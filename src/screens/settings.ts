@@ -46,17 +46,32 @@ export function settingsScreen(): HTMLElement {
   );
 
   // tools opened often move up on Home and in the categories (lib/catalog.ts, rank()); the
-  // counts stay on the phone
-  const byUsage = itemRow(
-    "div",
-    {},
-    "swap",
-    t("settings.byUsage"),
-    t("settings.byUsageDesc"),
-    switchButton(t("settings.byUsage"), prefs.byUsage, setByUsage),
-  );
+  // counts stay on the phone. A tap anywhere on the row flips the switch.
+  const usageSwitch = switchButton(t("settings.byUsage"), prefs.byUsage, setByUsage);
+  const byUsage = itemRow("div", { class: "item tappable" }, "swap", t("settings.byUsage"), t("settings.byUsageDesc"), usageSwitch);
+  byUsage.addEventListener("click", (e) => {
+    if (!usageSwitch.contains(e.target as Node)) usageSwitch.click();
+  });
+
+  // forgets the counts and the recent tools; the first tap only arms the row, as "Reset Home"
+  // does in Customise, so a slip of the thumb does not wipe the history
   const forget = itemRow("button", { type: "button" }, "reset", t("settings.resetUsage"), t("settings.resetUsageDesc"));
+  const forgetTitle = forget.querySelector(".item-title") as HTMLElement;
+  let armed = 0;
+  const disarm = (): void => {
+    clearTimeout(armed);
+    armed = 0;
+    forgetTitle.textContent = t("settings.resetUsage");
+    forget.classList.remove("armed");
+  };
   forget.addEventListener("click", () => {
+    if (!armed) {
+      forgetTitle.textContent = t("settings.resetUsageConfirm");
+      forget.classList.add("armed");
+      armed = window.setTimeout(disarm, 3000);
+      return;
+    }
+    disarm();
     resetUsage();
     toast(t("settings.resetUsageDone"));
   });

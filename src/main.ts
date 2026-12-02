@@ -5,6 +5,7 @@ import { applyDocumentLocale, type Key, t } from "./i18n";
 import { categoryById, toolById, toolsOf } from "./lib/catalog";
 import { icon, type IconName } from "./lib/icons";
 import { intro } from "./lib/intro";
+import { refreshUsageSnapshot } from "./lib/prefs";
 import { current, type Motion, type Route, routeKey, start, tab, type TabName } from "./lib/router";
 import { shellReady } from "./lib/shell";
 import { applyTheme } from "./lib/theme";
@@ -53,7 +54,9 @@ let shownKey = "";
 function build(route: Route, motion: Motion): { node: HTMLElement; tabName: TabName | null } {
   if (route.name === "tool") {
     const tool = toolById(route.id ?? "");
-    if (tool) return { node: toolScreen(tool, motion !== "back"), tabName: null };
+    // opened now: not when returned to with Back, nor drawn again by a reload ("none", the
+    // language switch), so neither counts as an open
+    if (tool) return { node: toolScreen(tool, motion !== "back" && motion !== "none"), tabName: null };
   }
   // a category belongs to Catalogue: its tab stays current; rows rise on the way in
   if (route.name === "category") {
@@ -112,11 +115,31 @@ window.addEventListener("resize", () => {
 
 start(render);
 
-// The native splash plays the launch story and leaves once Home is drawn; Home's title and cards
-// then fade in (src/lib/intro.ts). If anything goes wrong there, the splash is still told to go.
+// The order of the tools follows the usage as it was when the app started, so it does not shift
+// while the app is open (lib/prefs.ts). Back after 30 minutes or more in the background counts as
+// a new start: the order catches up with what was opened, and Home, if it is on screen, is drawn
+// again in the new order.
+const AWAY_MS = 30 * 60_000;
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    hiddenAt = Date.now();
+    return;
+  }
+  if (hiddenAt && Date.now() - hiddenAt >= AWAY_MS) {
+    refreshUsageSnapshot();
+    if (current().name === "home") render(current(), "none");
+  }
+  hiddenAt = 0;
+});
+
+// The native splash plays the launch story and leaves once Home is drawn; the "b" then flies into
+// Home's bar with the name and Home's cards rise (src/lib/intro.ts). If anything goes wrong
+// there, Home shows as it is and the splash is still told to go.
 try {
   intro(current().name === "home");
 } catch {
-  root.classList.remove("intro", "intro-wait");
+  root.classList.remove("intro", "intro-wait", "intro-fly", "fly-hold");
+  document.querySelector(".launch")?.remove();
   void shellReady();
 }
