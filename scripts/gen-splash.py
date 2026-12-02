@@ -92,7 +92,7 @@ FALL_X, FALL_Y0, FALL_Y1 = 300, 348, 424
 # radius 100 (hole 48). Its right edge, its top and its baseline:
 B_LEFT, B_RIGHT, B_TOP, B_BASE = 118.0, 370.0, 88.0, 424.0
 # the mark in the finished wordmark, relative to the letters (1.0 = staff as tall as "l")
-MARK_BOOST = 1.3
+MARK_BOOST = 1.69
 STAFF_W = 56.0
 
 # (target, property, from, to, SMIL keyTime of the start, keyTime of the end, keySpline)
@@ -490,7 +490,7 @@ def main() -> None:
     def lockup(sf: float):
         """The finished wordmark at `sf` dp per grid unit for the letters, centred: the "b" group's
         scale and translation, the words' path data and the ink's left and right edges. The mark is
-        MARK_BOOST times the letters' scale (owner, 2026-12-02: the logo 30% larger than the text),
+        MARK_BOOST times the letters' scale (owner, 2026-12-02: the logo 30% larger than the text, then 30% more: 1.3 x 1.3),
         standing on the same baseline."""
         k = g * sf  # dp per font unit for the letters
         sm = sf * MARK_BOOST  # dp per grid unit for the mark
