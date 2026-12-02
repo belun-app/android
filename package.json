@@ -9,7 +9,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "cap:sync": "npm run build && cap sync android",
-    "cap:open": "cap open android"
+    "cap:open": "cap open android",
+    "i18n:check": "node --experimental-strip-types --no-warnings scripts/i18n-check.mjs"
   },
   "dependencies": {
     "@belun-app/tool-engines": "0.2.0",

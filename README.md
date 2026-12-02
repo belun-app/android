@@ -36,6 +36,11 @@ browser.
 The calculations come from the open-source engines
 [@belun-app/tool-engines](https://github.com/belun-app/tool-engines).
 
+## Languages
+
+English and Russian. The strings are in `src/i18n`; adding a language is described in
+[docs/i18n.md](docs/i18n.md), and `npm run i18n:check` checks every language against English.
+
 ## License
 
 MIT
