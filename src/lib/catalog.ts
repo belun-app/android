@@ -1,5 +1,5 @@
 // The catalogue: every tool with its category, sub-section and icon, and the
-// categories of the Catalog tab, named as on belun.app (docs/design.md, section 2). A tool
+// categories of the Catalogue tab, named as on belun.app (docs/design.md, section 2). A tool
 // belongs to exactly one category; sub-sections are headings inside a category, never a third
 // level. Home shows the user's tools: favourites first, then every tool that is not hidden.
 import type { Key } from "../i18n";
@@ -54,7 +54,7 @@ export interface Tool {
 const sections = (cat: string, ids: string): Section[] =>
   ids.split(" ").map((id) => ({ id, label: `sec.${cat}.${id}` as Key }));
 
-// The order of the Catalog tab: what is specific to a phone first, then the site's order (Text,
+// The order of the Catalogue tab: what is specific to a phone first, then the site's order (Text,
 // Developer, Math, Image, Utility, Converter, File). A category with no tools in the build does
 // not exist in the interface.
 export const CATEGORIES: readonly Category[] = [
@@ -211,12 +211,12 @@ export const toolsOf = (id: CategoryId): Tool[] => TOOLS.filter((x) => x.categor
 // categories hidden by the first v0.2 build become hidden tools (prefs.ts)
 foldHiddenCats((cat) => TOOLS.filter((x) => x.category === cat).map((x) => x.id));
 
-/** On Home: a favourite always, any other tool unless it is hidden. Catalog and Search show all. */
+/** On Home: a favourite always, any other tool unless it is hidden. Catalogue and Search show all. */
 export const isShown = (tool: Tool): boolean => isPinned(tool.id) || !isHidden(tool.id);
 
 export const smallCatalogue = (): boolean => TOOLS.length <= SMALL_CATALOGUE;
 
-/** The Catalog tab: categories that have tools in this build, in their order. */
+/** The Catalogue tab: categories that have tools in this build, in their order. */
 export const catalogCategories = (): Category[] => CATEGORIES.filter((c) => toolsOf(c.id).length > 0);
 
 /** Favourites, in the user's order. */

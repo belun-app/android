@@ -131,7 +131,7 @@ function filePanel(): HTMLElement {
     result = null;
     rows.replaceChildren();
     compare();
-    info.textContent = `${file.name} · ${fileSize(formatFileSize(file.size))}`;
+    info.textContent = t("join.dot", { a: file.name, b: fileSize(formatFileSize(file.size)) });
     progress.value = 0;
     progress.hidden = false;
     try {

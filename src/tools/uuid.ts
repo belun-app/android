@@ -1,7 +1,7 @@
 // UUID generator on the engine of https://belun.app/dev/uuid-generator/: version 4 only (the
 // engine makes RFC 9562 v4 from crypto.getRandomValues), 1 to MAX_UUIDS at a time.
 import { generateUuids, MAX_UUIDS, MIN_UUIDS } from "@belun-app/tool-engines/dev/uuid-generator";
-import { t } from "../i18n";
+import { plural, t } from "../i18n";
 import { icon } from "../lib/icons";
 import { el } from "../lib/ui";
 import { copyButton, note, privacyNote, siteLink, toggleChip } from "../lib/widgets";
@@ -32,7 +32,7 @@ export function renderUuid(root: HTMLElement): void {
       message.textContent = t("noRandom");
     } else if (r.clamped) {
       count.value = String(uuids.length);
-      message.textContent = t("uuid.clamped", { n: uuids.length });
+      message.textContent = plural("uuid.clamped", uuids.length);
     } else {
       message.textContent = t("uuid.hint");
     }

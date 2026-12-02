@@ -6,29 +6,36 @@ import { prefs } from "../lib/prefs";
 import * as en from "./en";
 import { fill, pluralText, type Vars } from "./format";
 import * as ru from "./ru";
-import type { Key, LocaleData, Messages, PluralKey } from "./types";
+import type { CompleteLocaleData, Key, LocaleData, Messages, PluralKey } from "./types";
 
 export type { Key, PluralKey } from "./types";
 
-export interface Locale {
+/**
+ * A language of the registry. `complete`: shipped, offered in Settings and picked for phones in
+ * this language; it must have every key and search word, so its file is typed strictly
+ * (`messages: Messages`, `search: CompleteSearchText`), and a file typed loosely
+ * (`Partial<Messages>`) does not compile as `complete: true` here. A language that is not
+ * complete yet shows up only in a dev build (npm run dev); its missing keys fall back to English.
+ */
+export type Locale = LocaleBase & ({ complete: true; data: CompleteLocaleData } | { complete: false; data: LocaleData });
+
+interface LocaleBase {
   /** BCP 47 code, normally the language subtag alone ("de"); "pt-BR" only for a regional variant. */
   code: string;
   /** The language's name in itself, as Settings lists it ("Deutsch"). */
   name: string;
   dir: "ltr" | "rtl";
-  /**
-   * Shipped: offered in Settings and picked for phones in this language. A language that is not
-   * complete yet shows up only in a dev build (npm run dev); its missing keys fall back to English.
-   */
-  complete: boolean;
   /** Locale for numbers and dates when the phone has no locale in this language ("de-DE"). */
   intl: string;
   /** Path prefix of the same page on belun.app ("ru/"); "" where the site has no such language. */
   site: string;
-  data: LocaleData;
 }
 
-/** Every language of the app. English first: it is the fallback for anything missing. */
+/**
+ * Every language of the app. English first: it is the fallback for anything missing. A base
+ * language goes before its regional variants ("pt" before "pt-PT"): a phone in a region without
+ * its own file gets the first language of the same script.
+ */
 export const LOCALES: readonly Locale[] = [
   { code: "en", name: "English", dir: "ltr", complete: true, intl: "en-US", site: "", data: en },
   { code: "ru", name: "Русский", dir: "ltr", complete: true, intl: "ru-RU", site: "ru/", data: ru },
@@ -48,12 +55,44 @@ export const AVAILABLE: readonly Locale[] = LOCALES.filter((l) => l.complete || 
 
 const subtag = (tag: string): string => tag.toLowerCase().split(/[-_]/)[0];
 
-/** The language for a BCP 47 tag of the phone: the same tag first, then the same language. */
+/**
+ * Language, script and region of a tag with the likely ones filled in ("zh-TW" is zh-Hant-TW,
+ * "pt" is pt-Latn-BR); the language subtag alone where the WebView has no Intl.Locale or the tag
+ * is not valid BCP 47. Chromium reports Norwegian as "nb"; a bare "no" counts as "nb" too.
+ */
+function expand(tag: string): { language: string; script: string; region: string } {
+  try {
+    const l = new Intl.Locale(tag.replace(/_/g, "-")).maximize();
+    return { language: l.language === "no" ? "nb" : l.language, script: l.script ?? "", region: l.region ?? "" };
+  } catch {
+    return { language: subtag(tag), script: "", region: "" };
+  }
+}
+
+/**
+ * The language for a BCP 47 tag of the phone: the same tag; then the same language, script and
+ * region ("pt" finds "pt-BR"); then the same language and script, the first in LOCALES order
+ * ("pt-AO" finds "pt", "zh-HK" finds "zh-TW" but never the simplified "zh"). A different script
+ * of the language is no match: the phone's next language or English is.
+ */
 function match(tag: string): Locale | undefined {
   const lower = tag.toLowerCase();
-  return (
-    AVAILABLE.find((l) => l.code.toLowerCase() === lower) ?? AVAILABLE.find((l) => subtag(l.code) === subtag(tag))
+  const exact = AVAILABLE.find((l) => l.code.toLowerCase() === lower);
+  if (exact) return exact;
+  const phone = expand(tag);
+  const candidates = AVAILABLE.map((l) => ({ l, x: expand(l.code) })).filter(
+    ({ x }) => x.language === phone.language && x.script === phone.script,
   );
+  return (candidates.find(({ x }) => x.region === phone.region) ?? candidates[0])?.l;
+}
+
+/** Whether the locale writes numbers in other digits than 0-9 (Arabic, Bengali, ...). */
+function nonLatinDigits(tag: string): boolean {
+  try {
+    return new Intl.NumberFormat(tag).resolvedOptions().numberingSystem !== "latn";
+  } catch {
+    return false;
+  }
 }
 
 function phoneTags(): string[] {
@@ -64,7 +103,8 @@ function phoneTags(): string[] {
 /**
  * The active language and the locale for numbers and dates: the phone's own when it has one in
  * that language (so 1,5 and 01.12.2026 follow the phone); when nothing matched and the app fell
- * back to English, the phone's first locale, as before.
+ * back to English, the phone's first locale, as before, unless it writes other digits than 0-9:
+ * English text then gets English numbers and dates.
  */
 function detect(): { locale: Locale; tag: string } {
   const tags = phoneTags();
@@ -74,7 +114,8 @@ function detect(): { locale: Locale; tag: string } {
     const found = match(tag);
     if (found) return { locale: found, tag };
   }
-  return { locale: ENGLISH, tag: tags[0] ?? ENGLISH.intl };
+  const first = tags[0];
+  return { locale: ENGLISH, tag: first && !nonLatinDigits(first) ? first : ENGLISH.intl };
 }
 
 const detected = detect();
@@ -100,11 +141,14 @@ export function t(key: Key, vars?: Vars): string {
   return fill(own[key] ?? BASE[key], vars);
 }
 
-/** A plural string for `n` ("1 tool", «3 инструмента»); `{n}` is filled, and `vars` too. */
+/**
+ * A plural string for `n` ("1 tool", «3 инструмента»); `{n}` is filled in the locale's digits
+ * and separators ("1,000 tools"), and `vars` too.
+ */
 export function plural(key: PluralKey, n: number, vars?: Vars): string {
   const forms = own[key];
   const text = forms ? pluralText(forms, rules, n) : pluralText(BASE[key], englishRules, n);
-  return fill(text, { n, ...vars });
+  return fill(text, { n: formatNumber(n), ...vars });
 }
 
 /** A string in the given language's data (English where it has none), for the search index. */

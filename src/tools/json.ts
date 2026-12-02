@@ -11,7 +11,7 @@ import { chipRow, copyButton, debounce, privacyNote, siteLink, textField } from 
 type Mode = "format" | "minify" | "validate";
 
 function explain(error: JsonError): string {
-  return `${t("json.lineCol", { l: error.line, c: error.column })}: ${jsonErrorText(error)}`;
+  return t("join.colon", { a: t("json.lineCol", { l: error.line, c: error.column }), b: jsonErrorText(error) });
 }
 
 export function renderJson(root: HTMLElement): void {

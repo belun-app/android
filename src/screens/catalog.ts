@@ -1,4 +1,4 @@
-// The Catalog tab: the categories, named as on belun.app, each with its icon and the number of
+// The Catalogue tab: the categories, named as on belun.app, each with its icon and the number of
 // its tools; a tap opens the category's list (screens/category.ts). Only categories that have
 // tools in this build are listed. Every tool is here, hidden ones too: hiding is about Home.
 import { t } from "../i18n";

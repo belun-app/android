@@ -1,4 +1,4 @@
-// The app shell: one screen at a time inside #app, the bottom bar with four tabs (Home, Catalog,
+// The app shell: one screen at a time inside #app, the bottom bar with four tabs (Home, Catalogue,
 // Search, Settings), and the transition between screens. Design notes: docs/design.md.
 import "./styles.css";
 import { applyDocumentLocale, type Key, t } from "./i18n";
@@ -54,7 +54,7 @@ function build(route: Route, motion: Motion): { node: HTMLElement; tabName: TabN
     const tool = toolById(route.id ?? "");
     if (tool) return { node: toolScreen(tool), tabName: null };
   }
-  // a category belongs to Catalog: its tab stays current; rows rise on the way in
+  // a category belongs to Catalogue: its tab stays current; rows rise on the way in
   if (route.name === "category") {
     const cat = categoryById(route.id ?? "");
     const section = route.section;

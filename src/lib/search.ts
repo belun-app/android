@@ -14,20 +14,27 @@ interface Entry {
   otherWords: string[];
 }
 
-/** Lower case, "ё" as "е", everything except letters and digits (of any script) becomes a space. */
+/**
+ * NFKC (one code point for "й" typed as "и" plus a breve, ASCII for full-width letters), lower
+ * case without the dot that lower-casing Turkish "İ" leaves (U+0307), "ё" as "е"; everything
+ * except letters, combining marks and digits becomes a space. The marks stay inside the word:
+ * Hindi, Bengali and Thai vowel signs and Arabic vowels are marks, and a word split at each of
+ * them would not match.
+ */
 function normalize(text: string): string {
   return text
+    .normalize("NFKC")
     .toLowerCase()
+    .replace(/̇/g, "")
     .replace(/ё/g, "е")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
 }
 
 /** Words of a text, plus the glued form of hyphenated ones ("sha-256" also gives "sha256"). */
 function wordsOf(text: string): string[] {
-  const glued = (text.toLowerCase().match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu) ?? []).map((w) =>
-    normalize(w).replace(/ /g, ""),
-  );
+  const hyphenated = text.normalize("NFKC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)+/gu);
+  const glued = (hyphenated ?? []).map((w) => normalize(w).replace(/ /g, ""));
   const plain = normalize(text).split(" ");
   return [...new Set([...plain, ...glued])].filter((w) => w && !STOP_WORDS.has(w));
 }
@@ -77,11 +84,19 @@ function distance(a: string, b: string, max: number): number {
   return prev[b.length];
 }
 
+/**
+ * Chinese, Japanese and Korean write a word in two characters or fewer and put no spaces between
+ * words, so a whole title is one "word": two characters are enough to match inside it. Other
+ * scripts need three, or every short query would match half the catalogue.
+ */
+const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const insideMin = (token: string): number => (DENSE.test(token) ? 2 : 3);
+
 /** How well a query word matches one word of a tool: 0 is no match, 100 is the same word. */
 function wordScore(token: string, word: string): number {
   if (word === token) return 100;
   if (word.startsWith(token)) return 70 + Math.round((token.length / word.length) * 20);
-  if (token.length >= 3 && word.includes(token)) return 50;
+  if (token.length >= insideMin(token) && word.includes(token)) return 50;
   if (token.length < 4 || word.length < 4 || token[0] !== word[0]) return 0;
   // typos: compare with the beginning of the word, so an unfinished word with a typo still matches
   const max = token.length >= 8 ? 2 : 1;
@@ -177,7 +192,7 @@ function runCategories(query: string): CategoryMatch[] {
 
 /**
  * Categories and sub-sections whose name matches the query ("text" finds "Text"); shown above
- * the tools. Only categories of the Catalog tab (with tools in this build).
+ * the tools. Only categories of the Catalogue tab (with tools in this build).
  */
 export function searchCategories(query: string): CategoryMatch[] {
   const found = runCategories(query);

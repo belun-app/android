@@ -79,7 +79,7 @@ export function renderPassword(root: HTMLElement): void {
     output.textContent = password;
     const s = checkPasswordStrength(password);
     const bits = plural("pw.entropy", r.entropy);
-    strength.textContent = `${t("pw.strength", { s: t(LABELS[s.label]) })} · ${bits}`;
+    strength.textContent = t("join.dot", { a: t("pw.strength", { s: t(LABELS[s.label]) }), b: bits });
     strength.dataset.score = String(s.score);
   }
 

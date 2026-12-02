@@ -1,7 +1,7 @@
-// A category of the Catalog tab: a filter field at the top and the category's tools as list rows
+// A category of the Catalogue tab: a filter field at the top and the category's tools as list rows
 // with descriptions, grouped under sub-section headings from 9 tools. Typing in the field
 // filters the tools as you type (name, description and search words, the same matching as
-// Search). The screen belongs to Catalog: the bottom bar stays, with the Catalog tab current,
+// Search). The screen belongs to Catalogue: the bottom bar stays, with the Catalogue tab current,
 // and "back" returns to the list of categories.
 import { t } from "../i18n";
 import { type Category, groupTools, type Tool, toolsOf } from "../lib/catalog";
@@ -15,7 +15,7 @@ import { backBar, screen, sectionHead, staggerItems, tile, toolList } from "./pa
 
 /**
  * The filter of each category, kept while the app is open: "back" from a tool finds it again.
- * Opening the category anew (from Catalog, Search or "More in") starts with an empty field.
+ * Opening the category anew (from Catalogue, Search or "More in") starts with an empty field.
  */
 const filters = new Map<string, string>();
 

@@ -48,9 +48,12 @@ export interface CompleteSearchText extends SearchText {
 export interface EngineText {
   /** Reading pace of the word counter (the engine knows English and Russian). Default: "en". */
   wordCounter?: CountLang;
-  /** File size units ("B", "KB", "MB", "GB", "TB"); the decimal point follows the locale. */
+  /** File size units ("B", "KB", "MB", "GB", "TB"); the number follows the locale. */
   fileSizeUnits?: Partial<Record<"B" | "KB" | "MB" | "GB" | "TB", string>>;
-  /** Unit converter: the name of each unit by the engine's unit id ("cm", "fl_oz", ...). */
+  /**
+   * Unit converter: the name of each unit by the engine's unit id ("cm", "fl_oz", ...), ending
+   * in its symbol in brackets ("Centimetres (cm)"): the result line takes the symbol from there.
+   */
   units?: Partial<Record<string, string>>;
   /** JWT decoder: names of the registered claims ("iss", "exp", ...). */
   jwtClaims?: Partial<Record<string, string>>;
@@ -63,4 +66,10 @@ export interface LocaleData {
   messages: Partial<Messages>;
   search?: SearchText;
   engine?: EngineText;
+}
+
+/** What the file of a shipped language (`complete: true` in LOCALES) exports: everything. */
+export interface CompleteLocaleData extends LocaleData {
+  messages: Messages;
+  search: CompleteSearchText;
 }

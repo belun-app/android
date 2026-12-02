@@ -205,7 +205,7 @@ export function siteLink(path: string): HTMLAnchorElement {
     siteUrl(path),
     "site-link",
     el("span", {}, t("site")),
-    el("span", { class: "sr-only" }, `, ${t("opensBrowser")}`),
+    el("span", { class: "sr-only" }, t("join.aside", { a: t("opensBrowser") })),
     icon("external", 18),
   );
 }

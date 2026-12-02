@@ -1,6 +1,6 @@
 // Unit converter on the engine of https://belun.app/convert/unit-converter/: the engine's four
-// categories (length, weight, temperature, volume). The engine labels units in English; the
-// other languages name them in their `engine.units` (src/i18n).
+// categories (length, weight, temperature, volume). The engine labels units in English (American
+// spelling); en.ts and the other languages name them in their `engine.units` (src/i18n).
 import {
   type ConversionRow,
   convertUnitsDetailed,
@@ -9,7 +9,7 @@ import {
   type UnitDef,
 } from "@belun-app/tool-engines/convert/unit-converter";
 import { formatNumber, type Key, t } from "../i18n";
-import { unitName } from "../i18n/engine";
+import { unitName, unitSymbol } from "../i18n/engine";
 import { icon } from "../lib/icons";
 import { el } from "../lib/ui";
 import { chipRow, copyButton, privacyNote, siteLink } from "../lib/widgets";
@@ -30,8 +30,8 @@ const DEFAULTS: Record<UnitCategory, [string, string]> = {
 
 const label = (u: UnitDef): string => unitName(u.id, u.label);
 
-/** "Inches (in)" -> "in". */
-const symbol = (u: UnitDef): string => /\(([^)]+)\)$/.exec(label(u))?.[1] ?? u.id;
+/** "Inches (in)" -> "in" (src/i18n/engine.ts: the language's name, then English, then the id). */
+const symbol = (u: UnitDef): string => unitSymbol(u.id, u.label);
 
 /** Local digits for ordinary sizes; the engine's exponent form for huge and tiny ones. */
 function amount(row: ConversionRow): string {

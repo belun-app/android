@@ -37,7 +37,7 @@ export function tile(name: IconName, size = 22, cls = "tile"): HTMLElement {
 export function onlineBadge(short = false): HTMLElement {
   const badge = el("span", { class: short ? "badge online short" : "badge online" }, icon("globe", 14));
   if (!short) badge.append(el("span", { "aria-hidden": "true" }, t("net.badge")));
-  badge.append(el("span", { class: "sr-only" }, `, ${t("net.badgeLabel")}`));
+  badge.append(el("span", { class: "sr-only" }, t("join.aside", { a: t("net.badgeLabel") })));
   return badge;
 }
 
@@ -84,11 +84,12 @@ export function staggerItems(root: HTMLElement): void {
 
 /** A category (or one of its sub-sections) as a list row: icon, name, count. */
 export function categoryRow(cat: Category, count: number, section?: { id: string; label: string }): HTMLLIElement {
+  const tools = plural("count.tools", count);
   const text = el(
     "span",
     { class: "card-text" },
     el("span", { class: "card-title" }, section ? section.label : t(cat.label)),
-    el("span", { class: "card-desc" }, section ? `${t(cat.label)} · ${plural("count.tools", count)}` : plural("count.tools", count)),
+    el("span", { class: "card-desc" }, section ? t("join.dot", { a: t(cat.label), b: tools }) : tools),
   );
   const card = el("button", { class: "card", type: "button" }, tile(cat.icon), text, icon("chevron", 20));
   card.addEventListener("click", () => go({ name: "category", id: cat.id, section: section?.id }));

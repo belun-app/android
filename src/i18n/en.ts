@@ -12,6 +12,11 @@ export const messages = {
   "app.tagline": "Free tools on your phone",
   back: "Back",
   opensBrowser: "opens in the browser",
+  // glue between two pieces of text, so a language can use its own punctuation and order
+  "join.colon": "{a}: {b}",
+  "join.dot": "{a} · {b}",
+  // a screen-reader-only addition after a visible label ("Online, needs the network")
+  "join.aside": ", {a}",
 
   "nav.label": "Main navigation",
   "nav.home": "Home",
@@ -223,7 +228,10 @@ export const messages = {
   "uuid.upper": "Uppercase",
   "uuid.version": "Version 4: random, as defined in RFC 9562.",
   "uuid.hint": "Tap a UUID to copy it.",
-  "uuid.clamped": "You can make 1 to 100 at a time, so {n} were made.",
+  "uuid.clamped": {
+    one: "You can make 1 to 100 at a time, so {n} was made.",
+    other: "You can make 1 to 100 at a time, so {n} were made.",
+  },
 
   "json.title": "JSON formatter",
   "json.desc": "Format, minify and validate JSON",
