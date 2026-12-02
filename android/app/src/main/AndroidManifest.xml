@@ -36,7 +36,8 @@
         </provider>
     </application>
 
-    <!-- No network access at all: everything runs on the phone. tools:node="remove" also strips
-         INTERNET if a library tries to merge it back in. -->
+    <!-- This version has no INTERNET permission: no tool needs the network yet, and links open in
+         the browser. tools:node="remove" also strips it if a library tries to merge it back in.
+         The first online tool removes this line (docs/spec-v0.2.md, 5.6). -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 </manifest>

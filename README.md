@@ -1,8 +1,10 @@
 # belun.app for Android
 
 Free tools for your phone from [belun.app](https://belun.app): small utilities (hashes, encoders,
-generators, converters) and checks for the phone itself (screen, touch, vibration, sensors,
-battery). Everything works offline, with no account and no ads.
+generators, converters) and checks for the phone itself (screen, speaker, vibration). The tools
+work on the phone; there are no ads and no sign-up.
+
+This version has no INTERNET permission; links open in the browser.
 
 Work in progress: the app is not in Google Play yet.
 
@@ -28,11 +30,11 @@ Work in progress: the app is not in Google Play yet.
    right channel check and a 100 Hz to 10 kHz sweep for rattles
 3. Screen test: full-screen colours for dead and stuck pixels, grey and a gradient for burn-in
 
-Each utility (and the screen test) links to the same tool on belun.app; the link opens in your browser, because
-the app itself has no internet access.
+Each utility (and the screen test) links to the same tool on belun.app; the link opens in your
+browser.
 
-The calculation code comes from [@belun-app/tool-engines](https://github.com/belun-app/tool-engines),
-the same engines that run on belun.app.
+The calculations come from the open-source engines
+[@belun-app/tool-engines](https://github.com/belun-app/tool-engines).
 
 ## License
 

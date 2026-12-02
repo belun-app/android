@@ -1,8 +1,8 @@
 {
   "name": "belun-android",
   "private": true,
-  "version": "0.1.0",
-  "description": "Free offline tools and phone checks from belun.app for Android",
+  "version": "0.2.0",
+  "description": "Free tools and phone checks from belun.app for Android",
   "license": "MIT",
   "type": "module",
   "scripts": {

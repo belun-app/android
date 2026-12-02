@@ -1,4 +1,4 @@
-// About: what the app is, why it is safe to type into it, and where to find the rest.
+// About: what the app is, what it promises about your data, and where to find the rest.
 import { version } from "../../package.json";
 import { brandMark } from "../lib/brand";
 import { icon, type IconName } from "../lib/icons";
@@ -7,10 +7,10 @@ import { externalLink, note, siteUrl } from "../lib/widgets";
 import { backBar, screen, sectionHead, tile } from "./parts";
 
 const FACTS: { icon: IconName; title: Key; text: Key }[] = [
-  { icon: "offline", title: "about.offlineTitle", text: "about.offlineText" },
+  { icon: "phone", title: "about.localTitle", text: "about.localText" },
   { icon: "shield", title: "about.freeTitle", text: "about.freeText" },
-  { icon: "code", title: "about.enginesTitle", text: "about.enginesText" },
-  { icon: "phoneCheck", title: "about.nextTitle", text: "about.nextText" },
+  { icon: "code", title: "about.openTitle", text: "about.openText" },
+  { icon: "key", title: "about.permTitle", text: "about.permText" },
 ];
 
 function link(href: string, iconName: IconName, title: string, desc: string): HTMLAnchorElement {
@@ -61,6 +61,12 @@ export function aboutScreen(): HTMLElement {
     link(siteUrl(""), "globe", "belun.app", t("about.siteDesc")),
     link(privacy, "shield", t("about.privacy"), "belun.app/privacy/android"),
     link("https://github.com/belun-app/android", "code", t("about.source"), "github.com/belun-app/android"),
+    link(
+      "https://github.com/belun-app/tool-engines",
+      "braces",
+      t("about.engines"),
+      "github.com/belun-app/tool-engines",
+    ),
     link("mailto:hello@belun.app", "mail", "hello@belun.app", t("about.emailDesc")),
   );
 

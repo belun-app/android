@@ -185,7 +185,8 @@ export function siteUrl(path: string): string {
 
 /**
  * A link that leaves the app. It must open in the external browser (or the mail app), never
- * inside the app: the app has no INTERNET permission. Capacitor does not enable multiple
+ * inside the app: this version has no INTERNET permission, so links open in the browser, and a
+ * page inside the app would not be the app's own screen anyway. Capacitor does not enable multiple
  * windows, so the WebView turns target=_blank into a plain navigation, and Capacitor's
  * BridgeWebViewClient.shouldOverrideUrlLoading hands every URL whose host is not the app's to
  * Intent.ACTION_VIEW (Bridge.launchIntent), so no plugin is needed.
