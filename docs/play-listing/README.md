@@ -18,8 +18,11 @@ fails when one is over its limit.
 
 ## Names
 
-- Store title: "Belun: Tools & Phone Check" in English, «Belun: утилиты и тест телефона» in
-  Russian; a new language translates the part after "Belun:".
+- Store title (since 0.2.0): "Speaker Cleaner & Screen Test" in English, «Очистка динамика и тест
+  экрана» in Russian: the two phone checks people search for most. The brand stays in the first
+  words of the full description and in the launcher label.
+- The short description lists tools only. Play flags "No ads" or "free" there as price or
+  promotional wording (seen 2026-12-02), so keep those for the full description.
 - The launcher label and the in-app title are "Belun Tools" in every language
   (`android/app/src/main/res/values/strings.xml`, `capacitor.config.ts`, `index.html`, the
   `app.title` string of `src/i18n`).

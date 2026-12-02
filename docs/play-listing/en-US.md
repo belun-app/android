@@ -13,7 +13,7 @@ Speaker Cleaner & Screen Test
 ## Short description
 
 ```text
-Dead pixel test, speaker cleaner, QR codes, passwords. No ads, no sign-up.
+Dead pixel test, speaker cleaner, vibration test, QR codes, passwords and more
 ```
 
 ## Full description

@@ -13,7 +13,7 @@ language: [README.md](README.md); lengths: `npm run i18n:check`.
 ## Short description
 
 ```text
-Очистка динамика, битые пиксели, QR-код, пароли. Без рекламы и регистрации.
+Очистка динамика, битые пиксели, тест вибрации, генератор QR-кода и паролей
 ```
 
 ## Full description
