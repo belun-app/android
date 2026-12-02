@@ -28,7 +28,7 @@ export function searchScreen(): HTMLElement {
     class: "search-input",
     type: "search",
     placeholder: t("search.placeholder"),
-    "aria-label": t("home.search"),
+    "aria-label": t("search.label"),
     autocomplete: "off",
     autocapitalize: "off",
     autocorrect: "off",
@@ -51,10 +51,10 @@ export function searchScreen(): HTMLElement {
       parts.push(sectionHead(t("search.recent")), toolList(recent, "list", { badge: hiddenBadge }));
     }
     if (smallCatalogue()) {
-      parts.push(sectionHead(t("home.allTools")), toolList(TOOLS, "list", { badge: hiddenBadge }));
+      parts.push(sectionHead(t("search.allTools")), toolList(TOOLS, "list", { badge: hiddenBadge }));
     } else {
       const rows = catalogCategories().map((c) => categoryRow(c, toolsOf(c.id).length));
-      parts.push(sectionHead(t("home.categories")), categoryRows(rows));
+      parts.push(sectionHead(t("search.categories")), categoryRows(rows));
     }
     results.replaceChildren(...parts);
   }

@@ -15,13 +15,10 @@ export const messages = {
 
   "nav.label": "Main navigation",
   "nav.home": "Home",
-  "nav.catalog": "Catalog",
+  "nav.catalog": "Catalogue",
   "nav.search": "Search",
   "nav.settings": "Settings",
 
-  "home.search": "Search tools",
-  "home.categories": "Categories",
-  "home.allTools": "All tools",
   "home.favourites": "Favourites",
   "home.others": "Other tools",
   "home.customize": "Customise",
@@ -81,6 +78,9 @@ export const messages = {
   "net.badge": "Online",
   "net.badgeLabel": "Needs the network",
 
+  "search.label": "Search tools",
+  "search.categories": "Categories",
+  "search.allTools": "All tools",
   "search.placeholder": "Name or keyword: sha, qr, base64",
   "search.clear": "Clear the search",
   "search.recent": "Recent",
@@ -114,7 +114,7 @@ export const messages = {
   "settings.reportDesc": "Opens your mail app: hello@belun.app",
 
   "customize.title": "Customise Home",
-  "customize.intro": "Choose what Home shows. Hidden tools stay in the catalog and in search.",
+  "customize.intro": "Choose what Home shows. Hidden tools stay in the catalogue and in search.",
   "customize.favsEmpty": "Open a tool and tap the star.",
   "customize.tools": "Tools",
   "customize.show": "Show on Home: {name}",
@@ -451,5 +451,17 @@ export const search = {
   },
 } as const;
 
-/** The engines speak English, so their output passes through as it is. */
-export const engine: EngineText = {};
+/**
+ * The engines speak English, so their output passes through as it is, except the unit names
+ * that the engine spells the American way: the app writes British English.
+ */
+export const engine: EngineText = {
+  units: {
+    mm: "Millimetres (mm)",
+    cm: "Centimetres (cm)",
+    m: "Metres (m)",
+    km: "Kilometres (km)",
+    ml: "Millilitres (ml)",
+    l: "Litres (l)",
+  },
+};

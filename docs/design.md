@@ -2,8 +2,12 @@
 
 The app should feel like belun.app in the hand: the same calm black-and-white look, the same "b"
 mark, the same names. This note says how it is built and why. Code: `src/styles.css` (tokens,
-components, motion), `src/lib/icons.ts`, `src/screens/`. The changes of v0.2 (launch story,
-mascot, category tree, privacy wording) are specified in `docs/spec-v0.2.md`.
+components, motion), `src/lib/icons.ts`, `src/screens/`; strings and languages in `src/i18n`
+(`docs/i18n.md`). The changes of v0.2 (launch story, mascot, category tree, privacy wording)
+are specified in `docs/spec-v0.2.md`. Where the two differ, this note wins: the owner's v0.2
+test changed the navigation of the spec's section 4 (no category grid, Recent row or category
+switches on Home; a Catalogue tab instead) and the "Why Belun" text of its section 3.4 (the
+owner's words, without the logo paragraph and its mark).
 
 ## 1. Principles
 
@@ -13,8 +17,9 @@ mascot, category tree, privacy wording) are specified in `docs/spec-v0.2.md`.
    besides errors is the amber favourite star.
 2. **One thumb.** Everything that is tapped often sits in the lower half or spans the full
    width: bottom tabs, full-width cards, 48 px touch targets.
-3. **A favourite or recent tool is one tap from Home; any other tool is two taps or a search
-   away.**
+3. **Every tool that is not hidden is one tap from Home.** Home lists the favourites first,
+   then every other tool; there is no Recent on Home (the recently opened tools are in Search).
+   A hidden tool is two taps away in Catalogue, or a search away.
 4. **Nothing to learn.** Android back works everywhere, a star means favourite, a switch means
    shown or hidden.
 5. **Fast and quiet motion.** Up to 220 ms, transform and opacity only, off with reduced motion.
@@ -26,12 +31,12 @@ mascot, category tree, privacy wording) are specified in `docs/spec-v0.2.md`.
 ```
 Home (tab) ──┬─ Tool                 (favourites first, then every tool that is not hidden)
              └─ Customise            (from the empty Home or "Hidden tools: n")
-Catalog (tab) ── Category ── Tool
+Catalogue (tab) ── Category ── Tool
 Search (tab) ── Tool, Category
 Settings (tab) ── Customise, About
 ```
 
-Home is the user's own list; browsing by category lives in the Catalog tab (since the owner's
+Home is the user's own list; browsing by category lives in the Catalogue tab (since the owner's
 v0.2 test, which replaced Home's category grid). Two levels of browsing there: category, then
 tool. Sub-sections are headings on the category screen, never a third screen. Categories carry
 the site's names, in a fixed order (Phone check first, then the site's order); only those with
@@ -55,28 +60,30 @@ reaches 9 tools yet, so no heading shows anywhere.
 
 ## 3. Navigation
 
-**Bottom bar with four tabs: Home, Catalog, Search, Settings** (Главная, Каталог, Поиск,
+**Bottom bar with four tabs: Home, Catalogue, Search, Settings** (Главная, Каталог, Поиск,
 Настройки; icons `home`, `grid`, `search`, `settings`).
 
-- Home is the user's tools; Catalog is everything by category. Favourites are the first section
+- Home is the user's tools; Catalogue is everything by category. Favourites are the first section
   of Home, not a tab of their own.
 - Search is a tab: it is reachable from any tab with the thumb and opens with the keyboard
   already up.
 - Tools, Customise Home and About are full-screen with a back arrow, without the bottom bar:
   the tool gets the whole screen and the keyboard does not fight the bar. Category screens keep
-  the bottom bar with the Catalog tab current.
+  the bottom bar with the Catalogue tab current.
 - While the keyboard is open the bottom bar is hidden.
 
 **Back.** Screens are history entries (`src/lib/router.ts`); each remembers its depth. Home is
-depth 0, the other tabs 1 (they replace each other), a category opened from Catalog 2, a tool
+depth 0, the other tabs 1 (they replace each other), a category opened from Catalogue 2, a tool
 from it 3; "More in <category>" from a tool pushes the category once more. So the order is
-always `tool → category → Catalog → Home → out of the app`, or `tool → Home`, or `tool → Search
-→ Home`. A tab tapped from deeper than one step (Catalog from inside a category) goes back to
-Home first, so tabs never pile up. The Home tab returns to the first entry instead of adding
+always `tool → category → Catalogue → Home → out of the app`, or `tool → Home`, or `tool → Search
+→ Home`; a category opened from Search goes back to Search (`tool → category → Search → Home`).
+A tab tapped from deeper than one step (Catalogue from inside a category) goes back to Home
+first, so tabs never pile up. The Home tab returns to the first entry instead of adding
 one, so back on Home closes the app and never loops. A screen opened by address with nothing
 behind it goes back to Home. The Android back button and gesture are wired to the WebView
 history in `MainActivity`. Coming back restores the scroll position, the search query and each
-category's filter.
+category's filter; a category opened anew (from Catalogue, Search or "More in") starts with an
+empty filter.
 
 Addresses: `#/`, `#/catalog`, `#/c/<category>[/<section>]`, `#/tool/<id>`, `#/search`,
 `#/settings`, `#/customize`, `#/about`; an unknown category, section or tool shows Home.
@@ -95,7 +102,7 @@ in the curated order, both as tiles or as a list (Settings, "Tool cards"). With 
 two parts have small headings (Favourites, Other tools); without them Home is one plain list.
 The last line says how many tools are hidden, if any, and leads to Customise.
 
-**Catalog.** Bar: "Catalog". One row per category: icon, name, number of tools; a tap opens
+**Catalogue.** Bar: "Catalogue". One row per category: icon, name, number of tools; a tap opens
 the category.
 
 **Category.** Bar: back and the category name. A filter field at the top: typing narrows the
@@ -110,9 +117,9 @@ the tools with their category as the third line; the keyboard's Go opens the fir
 Results include hidden tools with a "hidden" badge. Nothing found: a hint with example words.
 
 Matching (`src/lib/search.ts`): every query word must match a word of the title, description
-(English and Russian are both searched in either app language) or the tool's keywords: exactly,
-as a prefix (`sha` → SHA-256), inside a word, or with one typo (two for words of eight letters
-and more: `pasword`, `пороль`). A query typed in the wrong keyboard layout is retried in the
+or search words of the tool (in the app language, and in English and Russian whatever the app
+language is; the words are in `src/i18n`): exactly, as a prefix (`sha` → SHA-256), inside a
+word, or with one typo (two for words of eight letters and more: `pasword`, `пороль`). A query typed in the wrong keyboard layout is retried in the
 other one (`[ti` → `хеш`). Title matches rank above keyword matches.
 
 **Tool.** Bar: back, name, favourite star. Body, top to bottom: mode (segmented control when
@@ -133,7 +140,7 @@ gives the next colour, Back closes it.
 place tools are ordered; empty: "Open a tool and tap the star.") and Tools grouped by category
 under headings that open and close (closed by default from 17 tools): icon, name, a favourite
 star and a "show on Home" switch. Rules: a favourite is always shown (making a hidden tool a
-favourite shows it; hiding a favourite removes the star); a hidden tool stays in Catalog and
+favourite shows it; hiding a favourite removes the star); a hidden tool stays in Catalogue and
 Search. Categories are not customised. Moving a row animates the swap. "Reset Home" (everything
 shown, no favourites) needs a second tap within three seconds. Everything is saved at once in
 `localStorage` (`belun.prefs.v1`: `pinned`, `hidden`, `recent`, `theme`, `lang`, `layout`);
@@ -169,7 +176,7 @@ as a promise.
 | Result | grey block for the main value; bordered card with label and Copy for named values |
 | Settings group | bordered card with rows separated by lines |
 | Toast | ink pill at the bottom, 1.8 s; favourite added or removed, Home reset |
-| Category row | a list row (Catalog, Search): tile, name, number of tools, chevron |
+| Category row | a list row (Catalogue, Search): tile, name, number of tools, chevron |
 | Filter field | the search field's look, at the top of a category |
 | Badge "Online" | 22 px pill, 1 px `--line-strong` border, `globe` 14 px and the word, 12 px, `--fg-2`; never red or amber |
 
@@ -201,7 +208,7 @@ Easing for everything that moves: `cubic-bezier(0.2, 0.7, 0.2, 1)`. Only `transf
 | Open a screen | fade in, slide 24 px from the right | 200 ms |
 | Go back | fade in, slide 24 px from the left | 200 ms |
 | Switch a tab | fade in, rise 8 px; the tab's pill grows from the centre | 160 ms, pill 200 ms |
-| Launch, entering Catalog or a category | cards rise 10 px one after another (on a cold start from the handover at 1100 ms) | 220 ms, 22 ms apart |
+| Launch, entering Catalogue or a category | cards rise 10 px one after another (on a cold start from the handover at 1100 ms) | 220 ms, 22 ms apart |
 | Press | card 0.97, chip 0.95, icon button 0.88 | 120 ms |
 | Copy | icon becomes a tick with a pop, label "Copied" for 1.5 s, the copied card blinks, a light haptic tap | 320 ms, blink 450 ms |
 | Favourite | the star fills and pops; toast | 320 ms |

@@ -13,9 +13,6 @@ export const messages: Messages = {
   "nav.search": "Поиск",
   "nav.settings": "Настройки",
 
-  "home.search": "Поиск инструментов",
-  "home.categories": "Категории",
-  "home.allTools": "Все инструменты",
   "home.favourites": "Избранное",
   "home.others": "Другие инструменты",
   "home.customize": "Настроить",
@@ -80,6 +77,9 @@ export const messages: Messages = {
   "net.badge": "Онлайн",
   "net.badgeLabel": "Нужна сеть",
 
+  "search.label": "Поиск инструментов",
+  "search.categories": "Разделы",
+  "search.allTools": "Все инструменты",
   "search.placeholder": "Название или слово: хеш, qr, пароль",
   "search.clear": "Очистить поиск",
   "search.recent": "Недавние",
