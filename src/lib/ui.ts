@@ -110,7 +110,7 @@ const STRINGS = {
     copied: "Copied",
     copyAll: "Copy all",
     generate: "Generate",
-    site: "Same tool on belun.app",
+    site: "This tool is also on the web at belun.app",
     local: "Works on this phone. Nothing is sent anywhere.",
     noRandom: "This phone has no secure random source, so nothing was generated.",
 
@@ -467,7 +467,7 @@ const STRINGS = {
     copied: "Скопировано",
     copyAll: "Копировать все",
     generate: "Сгенерировать",
-    site: "Этот инструмент на belun.app",
+    site: "Этот инструмент есть в веб-версии на belun.app",
     local: "Работает на телефоне, данные никуда не отправляются.",
     noRandom: "На этом телефоне нет надёжного источника случайных чисел, поэтому ничего не создано.",
 
