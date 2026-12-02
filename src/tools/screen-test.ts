@@ -1,7 +1,8 @@
 // Screen test: full-screen colours for dead, stuck and hot pixels, and a grey field with a slow
 // gradient for burn-in. The colours sit in a layer on top of everything; the layer is a history
 // entry (router.openLayer), so Android Back closes it and stays in the tool. In the app the
-// status and navigation bars are hidden while it is open (SystemBars from @capacitor/core):
+// status and navigation bars are hidden while it is open (SystemBars from @capacitor/core; a
+// swipe from the edge shows them for a moment, see MainActivity):
 // element.requestFullscreen() cannot do that there, because Capacitor's WebChromeClient drops
 // every full-screen view at once. In a browser (development) the Fullscreen API is used.
 import { Capacitor, SystemBars } from "@capacitor/core";
@@ -76,6 +77,9 @@ export function renderScreenTest(root: HTMLElement): void {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
 
+  /** The page under the layer (the screen and the bottom bar): inert while the layer is open. */
+  const page = document.getElementById("app");
+
   /** Removes the layer. Called by the router on Back, so it never touches the history itself. */
   function close(): void {
     if (!layer) return;
@@ -83,6 +87,7 @@ export function renderScreenTest(root: HTMLElement): void {
     layer.remove();
     layer = null;
     document.removeEventListener("keydown", onKey);
+    page?.removeAttribute("inert");
     leaveFullscreen();
     startBtn.focus({ preventScroll: true });
   }
@@ -106,7 +111,7 @@ export function renderScreenTest(root: HTMLElement): void {
     const hint = el("div", { class: "layer-hint", "aria-hidden": "true" }, t("scr.hint"));
     const node = el(
       "div",
-      { class: "screen-layer", role: "dialog", "aria-modal": "true", "aria-label": t("scr.title"), tabindex: "-1" },
+      { class: "screen-layer", role: "dialog", "aria-modal": "true", "aria-label": t("scr.layer"), tabindex: "-1" },
       sweep,
       hint,
       live,
@@ -124,6 +129,7 @@ export function renderScreenTest(root: HTMLElement): void {
     node.addEventListener("click", () => paint(index + 1));
     document.addEventListener("keydown", onKey);
     document.body.append(node);
+    page?.setAttribute("inert", "");
     layer = node;
     paint(0);
     // the hint shows on the first colour only, then the screen is nothing but colour

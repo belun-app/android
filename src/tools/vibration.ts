@@ -44,8 +44,13 @@ export function renderVibration(root: HTMLElement): void {
   const status = el("p", { class: "verdict", role: "status", "aria-live": "polite" });
   const stop = el("button", { class: "btn", type: "button", disabled: "" }, icon("stop", 18), t("vib.stop"));
 
+  /** The button that started the last pulse or rhythm: focus goes back there after Stop. */
+  let lastTrigger: HTMLButtonElement | null = null;
+
   function setRunning(on: boolean, text = ""): void {
     running = on;
+    // a disabled button drops the focus to the page: hand it to the button that started the run
+    if (!on && document.activeElement === stop) (lastTrigger ?? custom).focus({ preventScroll: true });
     stop.disabled = !on;
     status.classList.remove("bad");
     status.textContent = text;
@@ -93,12 +98,16 @@ export function renderVibration(root: HTMLElement): void {
 
   function button(label: string, onClick: () => void): HTMLButtonElement {
     const btn = el("button", { class: "btn", type: "button" }, label);
-    btn.addEventListener("click", onClick);
+    btn.addEventListener("click", () => {
+      lastTrigger = btn;
+      onClick();
+    });
     return btn;
   }
 
+  // the shortest pulse in milliseconds: short in both languages, so four fit in a row at 320 px
   const pulseLabel = (ms: number): string =>
-    ms < 100 ? t("vib.tap") : t("vib.sec", { n: seconds.format(ms / 1000) });
+    ms < 100 ? t("vib.ms", { n: millis.format(ms) }) : t("vib.sec", { n: seconds.format(ms / 1000) });
 
   const single = el(
     "div",
@@ -151,6 +160,7 @@ export function renderVibration(root: HTMLElement): void {
   showLength();
   const custom = el("button", { class: "btn primary", type: "button" }, icon("play", 18), t("vib.play"));
   custom.addEventListener("click", () => {
+    lastTrigger = custom;
     const ms = Math.min(MAX_MS, Math.max(MIN_MS, Number(slider.value) || 1000));
     play([ms], t("vib.ms", { n: millis.format(ms) }));
   });

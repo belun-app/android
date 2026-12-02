@@ -33,6 +33,8 @@ let nextMotion: Motion | null = null;
 let leaving: (() => void)[] = [];
 /** Closes the open layer; set while a layer's history entry is the current one. */
 let layerClose: (() => void) | null = null;
+/** closeLayer() has closed the layer already: the popstate of its step back only updates the depth. */
+let layerStepBack = false;
 
 /** Runs `fn` once when the current screen is replaced by another one. */
 export function onLeave(fn: () => void): void {
@@ -65,7 +67,13 @@ export function openLayer(close: () => void): void {
 
 /** Closes the open layer from inside the page (a key or a button): the same step back. */
 export function closeLayer(): void {
-  if (layerClose) history.back();
+  if (!layerClose) return;
+  // cleared before the step back, so a second quick Escape does not go back twice
+  const close = layerClose;
+  layerClose = null;
+  layerStepBack = true;
+  close();
+  history.back();
 }
 
 function depth(): number {
@@ -98,9 +106,16 @@ export function routeKey(route: Route): string {
 export function start(fn: Render): void {
   render = fn;
   history.scrollRestoration = "manual";
+  // a reload while a layer was open lands on the layer's entry: it becomes the plain tool entry
+  // (no layer is open now), so "back" does not try to close a layer that is not there
   history.replaceState({ d: depth() }, "");
   lastDepth = depth();
   window.addEventListener("popstate", () => {
+    if (layerStepBack) {
+      layerStepBack = false;
+      lastDepth = depth();
+      return;
+    }
     if (layerClose) {
       const close = layerClose;
       layerClose = null;

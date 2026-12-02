@@ -2,7 +2,7 @@
 // a left and right channel check, and a sweep that brings out rattles. Web Audio only, made on
 // the phone: no sound files. The AudioContext is created and resumed inside the tap, as the
 // WebView's autoplay rules want, and the sound stops when the tool closes or the app goes to the
-// background.
+// background. Between runs the context is suspended, so it does not keep the audio output busy.
 import { icon } from "../lib/icons";
 import { onLeave } from "../lib/router";
 import { el, type Key, locale, t } from "../lib/ui";
@@ -32,6 +32,20 @@ const DURATION: Record<Mode, number> = {
 };
 
 const TEXT: Record<Mode, Key> = { clean: "spk.cleanText", stereo: "spk.stereoText", sweep: "spk.sweepText" };
+// the hearing-safety box: no headphones for the loud cleaning tone, volume down for the others
+const HOW: Record<Mode, Key> = { clean: "spk.cleanHow", stereo: "spk.stereoHow", sweep: "spk.sweepHow" };
+
+const FADE = 0.03; // the fade when the sound is stopped early
+/** After the stop fade: then the context may be suspended or closed without a click. */
+const AFTER_FADE_MS = 100;
+/** How often the sweep's frequency readout may change, in seconds. */
+const READOUT_STEP = 0.25;
+
+/** The sweep's frequency for the readout: to 10 Hz below 1 kHz, to 100 Hz above. */
+function roundHz(f: number): number {
+  const step = f < 1000 ? 10 : 100;
+  return Math.round(f / step) * step;
+}
 
 interface Run {
   mode: Mode;
@@ -66,8 +80,10 @@ export function renderSpeakerClean(root: HTMLElement): void {
   let playing = false;
 
   const lead = el("p", { class: "lead" });
-  const how = el("p", { class: "warn" }, t("spk.cleanHow"));
-  const readout = el("output", { class: "readout" });
+  const how = el("p", { class: "warn" });
+  // not a live region: it changes several times a second while playing; `status` speaks instead
+  const readout = el("div", { class: "readout", "aria-live": "off" });
+  let readoutAt = -1;
   const progress = el("progress", { max: "1", value: "0", "aria-label": t("spk.progress") });
   const toggle = el("button", { class: "btn primary", type: "button" });
   const status = el("p", { class: "verdict", role: "status", "aria-live": "polite" });
@@ -79,17 +95,32 @@ export function renderSpeakerClean(root: HTMLElement): void {
     return t("spk.range", { a: hz.format(SWEEP_FROM), b: hz.format(SWEEP_TO / 1000) });
   }
 
+  /** Writes the readout only when its text changes. */
+  function setReadout(text: string): void {
+    if (readout.textContent !== text) readout.textContent = text;
+  }
+
   function showIdle(): void {
     toggle.replaceChildren(icon("play", 18), t("spk.start"));
-    readout.textContent = idleReadout();
+    setReadout(idleReadout());
+    readoutAt = -1;
     progress.value = 0;
   }
 
   function showMode(): void {
     lead.textContent = t(TEXT[mode]);
-    how.hidden = mode !== "clean";
+    how.textContent = t(HOW[mode]);
     after.hidden = mode !== "clean";
     showIdle();
+  }
+
+  /** Suspends the context once the stop fade is over, unless a new sound started meanwhile. */
+  function suspendSoon(): void {
+    const audio = ctx;
+    if (!audio) return;
+    window.setTimeout(() => {
+      if (ctx === audio && !playing && audio.state === "running") audio.suspend().catch(() => {});
+    }, AFTER_FADE_MS);
   }
 
   function tick(): void {
@@ -102,11 +133,14 @@ export function renderSpeakerClean(root: HTMLElement): void {
     }
     progress.value = elapsed / total;
     if (run.mode === "sweep") {
-      const f = SWEEP_FROM * (SWEEP_TO / SWEEP_FROM) ** (elapsed / SWEEP_S);
-      readout.textContent = t("spk.hz", { n: hz.format(f) });
+      if (readoutAt < 0 || elapsed - readoutAt >= READOUT_STEP) {
+        readoutAt = elapsed;
+        const f = SWEEP_FROM * (SWEEP_TO / SWEEP_FROM) ** (elapsed / SWEEP_S);
+        setReadout(t("spk.hz", { n: hz.format(roundHz(f)) }));
+      }
     } else if (run.mode === "stereo") {
       const right = elapsed % (2 * (STEREO_TONE + STEREO_GAP)) >= STEREO_TONE + STEREO_GAP;
-      readout.textContent = t(right ? "spk.right" : "spk.left");
+      setReadout(t(right ? "spk.right" : "spk.left"));
     }
     frame = requestAnimationFrame(tick);
   }
@@ -118,20 +152,34 @@ export function renderSpeakerClean(root: HTMLElement): void {
     cancelAnimationFrame(frame);
     if (run && ctx) {
       const now = ctx.currentTime;
+      // a context that is no longer running (a call took the audio) gets no fade: it would play
+      // out as a short blip on the next resume
+      const fade = ctx.state === "running" ? FADE : 0;
       for (const g of run.gains) {
-        g.gain.cancelScheduledValues(now);
-        g.gain.setValueAtTime(g.gain.value, now);
-        g.gain.linearRampToValueAtTime(0, now + 0.03);
+        const p = g.gain;
+        if (fade === 0) {
+          p.cancelScheduledValues(now);
+          p.setValueAtTime(0, now);
+        } else if (typeof p.cancelAndHoldAtTime === "function") {
+          p.cancelAndHoldAtTime(now); // holds the value the envelope has reached right now
+          p.linearRampToValueAtTime(0, now + fade);
+        } else {
+          const level = p.value;
+          p.cancelScheduledValues(now);
+          p.setValueAtTime(level, now);
+          p.linearRampToValueAtTime(0, now + fade);
+        }
       }
       for (const s of run.sources) {
         try {
-          s.stop(now + 0.05);
+          s.stop(now + fade + 0.02);
         } catch {
           // already stopped
         }
       }
     }
     run = null;
+    suspendSoon();
     showIdle();
     status.classList.remove("bad");
     status.textContent = message ? t(message) : "";
@@ -191,11 +239,19 @@ export function renderSpeakerClean(root: HTMLElement): void {
       fail("spk.noAudio");
       return;
     }
-    try {
-      ctx ??= new Ctor();
-    } catch {
-      fail("spk.noAudio");
-      return;
+    if (!ctx) {
+      try {
+        ctx = new Ctor();
+      } catch {
+        fail("spk.noAudio");
+        return;
+      }
+      const created = ctx;
+      // a phone call or another app taking the audio suspends the context: end the run, or the
+      // screen would keep saying "Playing" over silence
+      created.onstatechange = () => {
+        if (ctx === created && run && created.state !== "running") finish("spk.stopped");
+      };
     }
     const audio = ctx;
     if (mode === "stereo" && typeof audio.createStereoPanner !== "function") {
@@ -243,14 +299,21 @@ export function renderSpeakerClean(root: HTMLElement): void {
   );
 
   const onHidden = (): void => {
-    if (document.hidden && playing) finish("spk.stopped");
+    if (!document.hidden) return;
+    if (playing) finish("spk.stopped"); // suspends the context after the fade
+    else suspendSoon();
   };
   document.addEventListener("visibilitychange", onHidden);
   onLeave(() => {
     document.removeEventListener("visibilitychange", onHidden);
     finish("");
-    void ctx?.close().catch(() => {});
+    // closed after the stop fade, so the sound does not end with a click
+    const audio = ctx;
     ctx = null;
+    if (audio) {
+      audio.onstatechange = null;
+      window.setTimeout(() => void audio.close().catch(() => {}), AFTER_FADE_MS);
+    }
   });
 
   showMode();

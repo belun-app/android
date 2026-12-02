@@ -272,7 +272,6 @@ const STRINGS = {
     "vib.desc": "Pulses and rhythms to check the vibration motor",
     "vib.lead": "Tap a button and feel the phone in your hand.",
     "vib.single": "Single pulse",
-    "vib.tap": "Tap",
     "vib.sec": "{n} s",
     "vib.ms": "{n} ms",
     "vib.patterns": "Rhythms",
@@ -301,7 +300,7 @@ const STRINGS = {
       "A healthy motor gives a steady, even buzz. A weak, rattling or missing vibration points to the motor. If you feel nothing at all, check that vibration is on in the system settings: Do Not Disturb and battery saver can weaken it or turn it off.",
 
     "spk.title": "Speaker cleaner",
-    "spk.desc": "Water eject tone, left and right channels, frequency sweep",
+    "spk.desc": "A tone that can help push out water, left and right channels, frequency sweep",
     "spk.mode": "Mode",
     "spk.clean": "Clean",
     "spk.stereo": "Left / Right",
@@ -309,7 +308,11 @@ const STRINGS = {
     "spk.cleanText":
       "A low 165 Hz tone plays in short bursts for 30 seconds. The moving speaker membrane can help push water or dust out of the grille.",
     "spk.cleanHow":
-      "Turn the media volume all the way up and hold the phone with the speaker facing down. Keep it away from your ear.",
+      "Disconnect headphones first. Then turn the media volume all the way up and hold the phone with the speaker facing down. Keep it away from your ear.",
+    "spk.stereoHow":
+      "With headphones, turn the volume down first, start the test, then raise it to a comfortable level.",
+    "spk.sweepHow":
+      "With headphones, turn the volume down first: the high tones sound much louder than the low ones. Raise it during the test if needed.",
     "spk.stereoText":
       "A short tone plays on the left channel, then on the right, twice. On a phone with stereo speakers the sound moves from one end to the other; many phones have a single speaker and play both from the same place. With headphones it checks each side.",
     "spk.sweepText":
@@ -325,7 +328,7 @@ const STRINGS = {
     "spk.playing": "Playing",
     "spk.done": "Done",
     "spk.stopped": "Stopped",
-    "spk.noAudio": "Sound cannot be played here: the phone's web view has no Web Audio.",
+    "spk.noAudio": "This phone cannot play the test sound.",
     "spk.noStereo": "The phone's web view cannot send sound to the left and right channels separately.",
     "spk.after":
       "The tone can help, but it is not guaranteed and it cannot repair a damaged speaker. If the sound is still muffled after two or three runs, let the phone dry for a day; do not use a hair dryer or a heater.",
@@ -348,8 +351,9 @@ const STRINGS = {
     "scr.tipTint": "patches of a different tint or visible steps in the gradient: an uneven panel.",
     "scr.start": "Start",
     "scr.hint": "Tap to change colour, Back to exit",
+    "scr.layer": "Screen test: tap for next colour, Back to exit",
     "scr.exit":
-      "Tap the screen for the next colour. To exit, go back as usual; if the system bars are hidden and Back does not react, swipe in from the edge of the screen first.",
+      "Tap the screen for the next colour; Back closes the test. The system bars are hidden while it runs: a swipe from the edge of the screen shows them for a moment.",
     "scr.info": "This screen: {px} pixels",
     "scr.black": "Black",
     "scr.white": "White",
@@ -618,7 +622,6 @@ const STRINGS = {
     "vib.desc": "Импульсы и ритмы для проверки вибромотора",
     "vib.lead": "Нажмите кнопку и почувствуйте вибрацию телефона в руке.",
     "vib.single": "Один импульс",
-    "vib.tap": "Короткий",
     "vib.sec": "{n} с",
     "vib.ms": "{n} мс",
     "vib.patterns": "Ритмы",
@@ -649,7 +652,7 @@ const STRINGS = {
       "Исправный мотор даёт ровную, уверенную вибрацию. Слабая, дребезжащая или пропавшая вибрация указывает на мотор. Если не чувствуется вообще ничего, проверьте, что вибрация включена в настройках: режим «Не беспокоить» и энергосбережение могут её ослабить или отключить.",
 
     "spk.title": "Очистка динамика",
-    "spk.desc": "Звук для выталкивания воды, левый и правый канал, развёртка частот",
+    "spk.desc": "Тон, который может помочь вытолкнуть воду, левый и правый канал, развёртка частот",
     "spk.mode": "Режим",
     "spk.clean": "Очистка",
     "spk.stereo": "Стерео",
@@ -657,7 +660,11 @@ const STRINGS = {
     "spk.cleanText":
       "30 секунд звучит низкий тон 165 Гц короткими сериями. Колебания мембраны динамика могут помочь вытолкнуть из сетки воду или пыль.",
     "spk.cleanHow":
-      "Выкрутите громкость мультимедиа на максимум и держите телефон динамиком вниз. Не подносите его к уху.",
+      "Сначала отключите наушники. Затем выкрутите громкость мультимедиа на максимум и держите телефон динамиком вниз. Не подносите его к уху.",
+    "spk.stereoHow":
+      "В наушниках сначала уменьшите громкость, запустите тест и потом прибавьте до комфортного уровня.",
+    "spk.sweepHow":
+      "В наушниках сначала уменьшите громкость: высокие тона звучат гораздо громче низких. Если нужно, прибавьте её во время теста.",
     "spk.stereoText":
       "Короткий тон дважды звучит сначала в левом канале, потом в правом. В телефоне со стереодинамиками звук переходит от одного края к другому; во многих телефонах динамик один, и оба тона звучат из одного места. В наушниках так проверяется каждая сторона.",
     "spk.sweepText":
@@ -673,7 +680,7 @@ const STRINGS = {
     "spk.playing": "Звучит",
     "spk.done": "Готово",
     "spk.stopped": "Остановлено",
-    "spk.noAudio": "Звук здесь не воспроизвести: встроенный браузер телефона не поддерживает Web Audio.",
+    "spk.noAudio": "Этот телефон не может воспроизвести тестовый звук.",
     "spk.noStereo": "Встроенный браузер телефона не умеет выводить звук отдельно в левый и правый канал.",
     "spk.after":
       "Тон может помочь, но результат не гарантирован, а повреждённый динамик он не починит. Если после двух-трёх запусков звук всё ещё глухой, дайте телефону высохнуть в течение суток; не сушите его феном или на батарее.",
@@ -696,8 +703,9 @@ const STRINGS = {
     "scr.tipTint": "пятна другого оттенка или заметные ступеньки в градиенте — неравномерность матрицы.",
     "scr.start": "Начать",
     "scr.hint": "Нажмите, чтобы сменить цвет; «Назад» — выход",
+    "scr.layer": "Проверка экрана: нажмите для следующего цвета, «Назад» — выход",
     "scr.exit":
-      "Нажатие на экран включает следующий цвет. Чтобы выйти, вернитесь назад как обычно; если системные панели скрыты и «Назад» не срабатывает, сначала проведите от края экрана.",
+      "Нажатие на экран включает следующий цвет; «Назад» закрывает тест. Системные панели на это время скрыты: свайп от края экрана ненадолго их показывает.",
     "scr.info": "Этот экран: {px} пикселей",
     "scr.black": "Чёрный",
     "scr.white": "Белый",
