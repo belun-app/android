@@ -14,11 +14,18 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "BelunShell")
 public class BelunShellPlugin extends Plugin {
 
+    /**
+     * The first frame is on screen: the splash goes. `theme` ("light", "dark" or "system") is the
+     * app's theme, so the bars put back after the splash match it from the first frame.
+     */
     @PluginMethod
     public void ready(PluginCall call) {
+        String theme = call.getString("theme", "system");
         getActivity().runOnUiThread(() -> {
             if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).endSplash();
+                MainActivity activity = (MainActivity) getActivity();
+                activity.setWebTheme(theme);
+                activity.endSplash();
             }
             call.resolve();
         });

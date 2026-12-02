@@ -2,9 +2,11 @@
 // where the WebView sits in the window, and "the first frame is on screen, take the splash
 // away". In a desktop browser there is no native side and both calls do nothing.
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import { prefs } from "./prefs";
+import { applyBars } from "./theme";
 
 interface BelunShell {
-  ready(): Promise<void>;
+  ready(options: { theme: "light" | "dark" | "system" }): Promise<void>;
   layout(): Promise<{ dy: number }>;
 }
 
@@ -12,11 +14,15 @@ const Shell = registerPlugin<BelunShell>("BelunShell");
 const native = Capacitor.isNativePlatform();
 let readySent = false;
 
-/** Removes the native splash. Safe to call more than once; MainActivity also has a 2 s cap. */
+/**
+ * Removes the native splash. Safe to call more than once; MainActivity also has a 3 s cap. The
+ * bar icons are set again afterwards: removing the splash view resets them below Android 13
+ * (MainActivity puts them back too; this covers the case where the cap removed it first).
+ */
 export function shellReady(): void {
   if (!native || readySent) return;
   readySent = true;
-  Shell.ready().catch(() => {});
+  Shell.ready({ theme: prefs.theme }).then(applyBars, () => {});
 }
 
 /**

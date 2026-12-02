@@ -9,7 +9,14 @@ export function applyTheme(): void {
   const root = document.documentElement;
   if (prefs.theme === "system") delete root.dataset.theme;
   else root.dataset.theme = prefs.theme;
+  applyBars();
+}
 
+/**
+ * Sets the bar icons for the app's theme. Also called once the native splash has gone
+ * (shell.ts): below Android 13 the splash library resets the bars when its view is removed.
+ */
+export function applyBars(): void {
   const style =
     prefs.theme === "dark"
       ? SystemBarsStyle.Dark

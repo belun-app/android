@@ -86,7 +86,7 @@ Native side:
   - sack, translated by (300, 348): `M-82 -216C-58 -190 -32 -192 2 -192C58 -192 98 -146 98 -92C98 -36 62 0 14 0C4 0 -6 0 -16 0C-66 0 -98 -30 -98 -76C-98 -116 -94 -156 -116 -182C-105 -193 -93 -205 -82 -216Z`
 - `MainActivity`: call `SplashScreen.installSplashScreen(this)` before `super.onCreate`, then
   - `setKeepOnScreenCondition`: keep the splash while the web layer has not reported "first
-    frame painted" and less than 2000 ms have passed since `onCreate`. The 2000 ms cap means a
+    frame painted" and less than 3000 ms have passed since `onCreate`. The 3000 ms cap means a
     broken web layer can never leave the user on the splash;
   - `setOnExitAnimationListener(view -> view.remove())`: no system fade or icon slide.
 - Set the window background and the WebView background (`webView.setBackgroundColor`) to the
@@ -94,7 +94,7 @@ Native side:
   background, not white.
 - The "first frame painted" signal is one call from JS to native. A local Capacitor plugin with
   one method (`BelunShell.ready()`) is enough; `@capacitor/splash-screen` with
-  `launchAutoHide: false` and `hide({ fadeOutDuration: 0 })` is acceptable if the 2000 ms cap is
+  `launchAutoHide: false` and `hide({ fadeOutDuration: 0 })` is acceptable if the 3000 ms cap is
   kept on the native side.
 
 Web side:

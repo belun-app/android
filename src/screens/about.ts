@@ -44,6 +44,9 @@ const CYCLE = 5;
 function mascot(): HTMLElement {
   const svg = belunFigure(144);
   if (reducedMotion() || typeof svg.setCurrentTime !== "function") {
+    // pauseAnimations() on an SVG that is not on the page yet does not hold once it is put
+    // there, so the still picture has no animations at all: Belun at rest (time 0)
+    for (const a of svg.querySelectorAll("animate, animateTransform, animateMotion, set")) a.remove();
     return el("div", { class: "figure-box", "aria-hidden": "true" }, svg);
   }
   const btn = el("button", { class: "figure-box figure-btn", type: "button", "aria-label": t("about.figure") }, svg);

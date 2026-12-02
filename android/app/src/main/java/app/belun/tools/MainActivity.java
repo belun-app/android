@@ -1,5 +1,6 @@
 package app.belun.tools;
 
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -18,12 +19,14 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
 
     /** The longest the splash stays if the web layer never says that it has drawn. */
-    private static final long SPLASH_CAP_MS = 2000;
+    private static final long SPLASH_CAP_MS = 3000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable splashCap = this::endSplash;
     private SplashScreenViewProvider splashView;
     private boolean splashDone;
+    /** The app's theme as the web layer last said it ("light", "dark" or "system"). */
+    private String webTheme = "system";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,7 +35,7 @@ public class MainActivity extends BridgeActivity {
         // cannot be seen. The splash view is handed over to the app instead of being dismissed
         // with the first frame: the WebView draws underneath it (so its frames and
         // requestAnimationFrame run), and the view is removed without animation when the web
-        // layer calls BelunShell.ready(), or after SPLASH_CAP_MS so a broken web layer never
+        // layer calls BelunShell.ready(), or after SPLASH_CAP_MS (3 s) so a broken web layer never
         // leaves the user on the splash.
         SplashScreen splash = SplashScreen.installSplashScreen(this);
         registerPlugin(BelunShellPlugin.class);
@@ -41,7 +44,7 @@ public class MainActivity extends BridgeActivity {
 
         splash.setOnExitAnimationListener(view -> {
             if (splashDone) {
-                view.remove();
+                removeSplash(view);
             } else {
                 splashView = view;
             }
@@ -86,9 +89,48 @@ public class MainActivity extends BridgeActivity {
         splashDone = true;
         handler.removeCallbacks(splashCap);
         if (splashView != null) {
-            splashView.remove();
+            removeSplash(splashView);
             splashView = null;
         }
+    }
+
+    /**
+     * Takes the splash view away and puts the system bars back. Below API 33,
+     * core-splashscreen's remove() re-applies the window theme's bar appearance over what
+     * EdgeToEdge and SystemBars set, so the bar icons could end up white on a light app (or the
+     * other way round) until the next theme change. Main thread.
+     */
+    private void removeSplash(SplashScreenViewProvider view) {
+        view.remove();
+        EdgeToEdge.enable(this);
+        applyBars();
+    }
+
+    /** Remembers the app's theme from the web layer ("light", "dark", "system"). Main thread. */
+    void setWebTheme(String theme) {
+        if ("light".equals(theme) || "dark".equals(theme) || "system".equals(theme)) {
+            webTheme = theme;
+        }
+    }
+
+    /**
+     * Dark icons on the status and navigation bars in the light theme, light icons in the dark
+     * one, the same rule as SystemBars.setStyle in src/lib/theme.ts. "system" follows the phone's
+     * night mode, as the DayNight window theme does. Main thread.
+     */
+    private void applyBars() {
+        boolean dark;
+        if ("dark".equals(webTheme)) {
+            dark = true;
+        } else if ("light".equals(webTheme)) {
+            dark = false;
+        } else {
+            int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            dark = night == Configuration.UI_MODE_NIGHT_YES;
+        }
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(!dark);
+        bars.setAppearanceLightNavigationBars(!dark);
     }
 
     /**

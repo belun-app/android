@@ -500,7 +500,7 @@ const STRINGS = {
     "sec.dev.web": "Веб и SEO",
     "sec.other": "Другое",
 
-    "tool.more": "Ещё в разделе „{category}“",
+    "tool.more": "Ещё в разделе «{category}»",
     "net.badge": "Онлайн",
     "net.badgeLabel": "Нужна сеть",
 
