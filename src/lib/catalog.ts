@@ -182,9 +182,10 @@ export const TOOLS: readonly Tool[] = [
     title: "spk.title",
     desc: "spk.desc",
     keywords:
-      "speaker loudspeaker water eject clean cleaner sound audio dust 165 hz tone stereo left right " +
-      "sweep rattle muffled test динамик спикер вода очистка почистить выгнать воду звук пыль тон " +
-      "стерео левый правый частота хрипит дребезжит глухой тест проверка",
+      "speaker loudspeaker water eject clean cleaner sound audio dust 165 hz tone pulse frequency stereo " +
+      "left right sweep rattle muffled test динамик спикер вода очистка почистить выгнать воду звук " +
+      "пыль тон пульсация развёртка частота гц стерео левый правый хрипит дребезжит глухой " +
+      "тест проверка",
     render: renderSpeakerClean,
   },
   {

@@ -300,25 +300,34 @@ const STRINGS = {
       "A healthy motor gives a steady, even buzz. A weak, rattling or missing vibration points to the motor. If you feel nothing at all, check that vibration is on in the system settings: Do Not Disturb and battery saver can weaken it or turn it off.",
 
     "spk.title": "Speaker cleaner",
-    "spk.desc": "A tone that can help push out water, left and right channels, frequency sweep",
+    "spk.desc": "Tone pulses and sweeps that can help push out water; a left and right channel check",
     "spk.mode": "Mode",
-    "spk.clean": "Clean",
-    "spk.stereo": "Left / Right",
+    "spk.pulse": "Pulse",
+    "spk.stereo": "Stereo",
     "spk.sweep": "Sweep",
-    "spk.cleanText":
-      "A low 165 Hz tone plays in short bursts for 30 seconds. The moving speaker membrane can help push water or dust out of the grille.",
+    "spk.pulseText":
+      "A tone plays in short bursts for the chosen time. Low frequencies, around 150–200 Hz, move the speaker membrane the most, and that movement can help push water or dust out of the grille. Start with 165 Hz; if the sound stays muffled, try another frequency.",
     "spk.cleanHow":
       "Disconnect headphones first. Then turn the media volume all the way up and hold the phone with the speaker facing down. Keep it away from your ear.",
+    "spk.rattle": "Listen for rattling or buzzing: that can mean a damaged speaker.",
     "spk.stereoHow":
       "With headphones, turn the volume down first, start the test, then raise it to a comfortable level.",
-    "spk.sweepHow":
-      "With headphones, turn the volume down first: the high tones sound much louder than the low ones. Raise it during the test if needed.",
     "spk.stereoText":
       "A short tone plays on the left channel, then on the right, twice. On a phone with stereo speakers the sound moves from one end to the other; many phones have a single speaker and play both from the same place. With headphones it checks each side.",
     "spk.sweepText":
-      "The pitch rises from 100 Hz to 10 kHz in 10 seconds. Listen for buzzing, rattling or a drop in volume at some pitch: that points to a damaged or blocked speaker.",
+      "The tone glides up and down across the chosen range, again and again. The changing pitch shakes the membrane at many frequencies, which can help loosen water or dust that a single tone leaves behind. The full range, up to 10 kHz, also works as a rattle check.",
+    "spk.freq": "Frequency",
+    "spk.presets": "Quick picks",
+    "spk.rangeLabel": "Range",
+    "spk.low": "Low 100–400 Hz",
+    "spk.wide": "Wide 100 Hz–1 kHz",
+    "spk.full": "Full 100 Hz–10 kHz",
+    "spk.duration": "Duration",
+    "spk.sec": "{n} s",
+    "spk.min": "{n} min",
     "spk.hz": "{n} Hz",
-    "spk.range": "{a} Hz – {b} kHz",
+    "spk.khz": "{n} kHz",
+    "spk.range": "{a} – {b}",
     "spk.lr": "Left · Right",
     "spk.left": "Left channel",
     "spk.right": "Right channel",
@@ -652,25 +661,34 @@ const STRINGS = {
       "Исправный мотор даёт ровную, уверенную вибрацию. Слабая, дребезжащая или пропавшая вибрация указывает на мотор. Если не чувствуется вообще ничего, проверьте, что вибрация включена в настройках: режим «Не беспокоить» и энергосбережение могут её ослабить или отключить.",
 
     "spk.title": "Очистка динамика",
-    "spk.desc": "Тон, который может помочь вытолкнуть воду, левый и правый канал, развёртка частот",
+    "spk.desc": "Пульсация и развёртка тона, которые могут помочь вытолкнуть воду; проверка левого и правого канала",
     "spk.mode": "Режим",
-    "spk.clean": "Очистка",
+    "spk.pulse": "Пульсация",
     "spk.stereo": "Стерео",
     "spk.sweep": "Развёртка",
-    "spk.cleanText":
-      "30 секунд звучит низкий тон 165 Гц короткими сериями. Колебания мембраны динамика могут помочь вытолкнуть из сетки воду или пыль.",
+    "spk.pulseText":
+      "Тон звучит короткими сериями выбранное время. Низкие частоты, примерно 150–200 Гц, сильнее всего раскачивают мембрану динамика, и это может помочь вытолкнуть из сетки воду или пыль. Начните со 165 Гц; если звук остаётся глухим, попробуйте другую частоту.",
     "spk.cleanHow":
       "Сначала отключите наушники. Затем выкрутите громкость мультимедиа на максимум и держите телефон динамиком вниз. Не подносите его к уху.",
+    "spk.rattle": "Прислушайтесь, нет ли дребезга или хрипа: это может говорить о повреждённом динамике.",
     "spk.stereoHow":
       "В наушниках сначала уменьшите громкость, запустите тест и потом прибавьте до комфортного уровня.",
-    "spk.sweepHow":
-      "В наушниках сначала уменьшите громкость: высокие тона звучат гораздо громче низких. Если нужно, прибавьте её во время теста.",
     "spk.stereoText":
       "Короткий тон дважды звучит сначала в левом канале, потом в правом. В телефоне со стереодинамиками звук переходит от одного края к другому; во многих телефонах динамик один, и оба тона звучат из одного места. В наушниках так проверяется каждая сторона.",
     "spk.sweepText":
-      "Тон за 10 секунд поднимается от 100 Гц до 10 кГц. Прислушайтесь, не появляется ли на какой-то высоте хрип, дребезг или провал громкости: это признак повреждённого или забитого динамика.",
+      "Тон раз за разом плавно поднимается и опускается в выбранном диапазоне. Меняющаяся частота раскачивает мембрану на многих частотах, и это может помочь сдвинуть воду или пыль, которые не поддались одному тону. Полный диапазон, до 10 кГц, заодно проверяет динамик на дребезг.",
+    "spk.freq": "Частота",
+    "spk.presets": "Готовые частоты",
+    "spk.rangeLabel": "Диапазон",
+    "spk.low": "Низкий 100–400 Гц",
+    "spk.wide": "Широкий 100 Гц–1 кГц",
+    "spk.full": "Полный 100 Гц–10 кГц",
+    "spk.duration": "Длительность",
+    "spk.sec": "{n} с",
+    "spk.min": "{n} мин",
     "spk.hz": "{n} Гц",
-    "spk.range": "{a} Гц – {b} кГц",
+    "spk.khz": "{n} кГц",
+    "spk.range": "{a} – {b}",
     "spk.lr": "Лево · право",
     "spk.left": "Левый канал",
     "spk.right": "Правый канал",
