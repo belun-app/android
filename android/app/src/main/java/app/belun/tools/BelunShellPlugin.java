@@ -16,7 +16,9 @@ public class BelunShellPlugin extends Plugin {
 
     /**
      * The first frame is on screen: the splash goes. `theme` ("light", "dark" or "system") is the
-     * app's theme, so the bars put back after the splash match it from the first frame.
+     * app's theme, so the bars put back after the splash match it from the first frame. Resolves
+     * once the splash is off the screen (MainActivity.endSplash(Runnable)), so the launch story
+     * starts where the user sees it.
      */
     @PluginMethod
     public void ready(PluginCall call) {
@@ -25,9 +27,10 @@ public class BelunShellPlugin extends Plugin {
             if (getActivity() instanceof MainActivity) {
                 MainActivity activity = (MainActivity) getActivity();
                 activity.setWebTheme(theme);
-                activity.endSplash();
+                activity.endSplash(call::resolve);
+            } else {
+                call.resolve();
             }
-            call.resolve();
         });
     }
 

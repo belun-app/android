@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.webkit.WebView;
+import java.util.ArrayList;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.ContextCompat;
@@ -20,11 +21,18 @@ public class MainActivity extends BridgeActivity {
 
     /** The longest the splash stays if the web layer never says that it has drawn. */
     private static final long SPLASH_CAP_MS = 3000;
+    /** The longest endSplash(Runnable) waits for the splash view before it runs its callback anyway. */
+    private static final long GONE_CAP_MS = 600;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable splashCap = this::endSplash;
     private SplashScreenViewProvider splashView;
     private boolean splashDone;
+    /** The splash view has been taken off the screen. */
+    private boolean splashGone;
+    /** What runs once the splash is off the screen (the web layer's ready() calls). */
+    private final ArrayList<Runnable> whenGone = new ArrayList<>();
+    private final Runnable flushGone = this::flushGone;
     /** The app's theme as the web layer last said it ("light", "dark" or "system"). */
     private String webTheme = "system";
 
@@ -95,6 +103,32 @@ public class MainActivity extends BridgeActivity {
     }
 
     /**
+     * Removes the splash and runs `then` once it is off the screen: at once if it is gone, or
+     * when the splash library hands its view over (it may not have done so yet), at most
+     * GONE_CAP_MS later so the web layer never waits for a view that does not come. The launch
+     * story starts from this moment, so it plays where the user can see it. Main thread.
+     */
+    void endSplash(Runnable then) {
+        endSplash();
+        if (splashGone) {
+            then.run();
+            return;
+        }
+        whenGone.add(then);
+        handler.removeCallbacks(flushGone);
+        handler.postDelayed(flushGone, GONE_CAP_MS);
+    }
+
+    private void flushGone() {
+        handler.removeCallbacks(flushGone);
+        ArrayList<Runnable> due = new ArrayList<>(whenGone);
+        whenGone.clear();
+        for (Runnable r : due) {
+            r.run();
+        }
+    }
+
+    /**
      * Takes the splash view away and puts the system bars back. Below API 33,
      * core-splashscreen's remove() re-applies the window theme's bar appearance over what
      * EdgeToEdge and SystemBars set, so the bar icons could end up white on a light app (or the
@@ -104,6 +138,8 @@ public class MainActivity extends BridgeActivity {
         view.remove();
         EdgeToEdge.enable(this);
         applyBars();
+        splashGone = true;
+        flushGone();
     }
 
     /** Remembers the app's theme from the web layer ("light", "dark", "system"). Main thread. */
@@ -154,6 +190,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(splashCap);
+        handler.removeCallbacks(flushGone);
         super.onDestroy();
     }
 }

@@ -12,17 +12,26 @@ interface BelunShell {
 
 const Shell = registerPlugin<BelunShell>("BelunShell");
 const native = Capacitor.isNativePlatform();
-let readySent = false;
+let readySent: Promise<void> | null = null;
+
+/** How long shellReady() waits for the native side before it resolves anyway. */
+const READY_CAP = 900;
 
 /**
- * Removes the native splash. Safe to call more than once; MainActivity also has a 3 s cap. The
- * bar icons are set again afterwards: removing the splash view resets them below Android 13
- * (MainActivity puts them back too; this covers the case where the cap removed it first).
+ * Removes the native splash and resolves once it is off the screen (MainActivity runs the
+ * answer after the splash view is gone), or after 900 ms whatever happens. Safe to call more
+ * than once: every call gets the same promise. MainActivity also has a 3 s cap. The bar icons
+ * are set again afterwards: removing the splash view resets them below Android 13 (MainActivity
+ * puts them back too; this covers the case where the cap removed it first).
  */
-export function shellReady(): void {
-  if (!native || readySent) return;
-  readySent = true;
-  Shell.ready({ theme: prefs.theme }).then(applyBars, () => {});
+export function shellReady(): Promise<void> {
+  if (!native) return Promise.resolve();
+  if (!readySent) {
+    const asked = Shell.ready({ theme: prefs.theme }).then(applyBars, () => {});
+    const late = new Promise<void>((resolve) => setTimeout(resolve, READY_CAP));
+    readySent = Promise.race([asked, late]);
+  }
+  return readySent;
 }
 
 /**

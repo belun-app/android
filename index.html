@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
-    <title>Belun</title>
+    <title>Belun Tools</title>
+    <script src="./launch-gate.js"></script>
     <!-- The launch overlay: the first frame of the story, painted with the page's first frame, in
          the same place and size as the native splash (120 px tile in the middle of the window).
          Its colours follow the phone's theme only, as the native splash does. src/lib/launch.ts
-         plays the story and removes it. -->
+         plays the story and removes it; public/launch-gate.js hides it from the first paint
+         when there is no story to play (a reload, another screen, reduced motion). -->
     <style>
       #launch {
         position: fixed;
@@ -49,6 +51,7 @@
         display: inline-block;
         font: 800 28px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         letter-spacing: -0.02em;
+        white-space: nowrap;
         color: #18181b;
         opacity: 0;
         transform-origin: left center;
@@ -79,6 +82,9 @@
           stroke: #18181b;
         }
       }
+      .no-launch #launch {
+        display: none;
+      }
       @media (prefers-reduced-motion: reduce) {
         #launch {
           display: none;
@@ -92,7 +98,7 @@
       <div class="launch-bg"></div>
       <div class="launch-stage">
         <div class="launch-mark"><!-- launch-mark --></div>
-        <div class="launch-word"><span>Belun</span></div>
+        <div class="launch-word"><span>Belun Tools</span></div>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

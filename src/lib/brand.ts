@@ -32,22 +32,30 @@ export function markStill(size: number): string {
 
 /**
  * The mark as an inline SVG. `autoplay` plays the story once as soon as it is on screen;
- * either way a tap on the mark plays it again. Marks that can be on screen at the same time
+ * either way a tap on the mark plays it again. "manual" shows the first frame and waits: the
+ * caller starts the story (beginElement() on every animation), as the launch does once the
+ * native splash has gone. Marks that can be on screen at the same time
  * need different `hitId`s (letters and digits only: SMIL event references cannot contain "-").
  * `dur` is the length of the story in seconds: every animation shares it, so one number scales
  * the whole timeline (the launch plays it at 1.1 s).
  */
-export function brandMark(size: number, autoplay: boolean, hitId = "belunMarkHit", dur = 1.3): SVGSVGElement {
+export function brandMark(
+  size: number,
+  autoplay: boolean | "manual",
+  hitId = "belunMarkHit",
+  dur = 1.3,
+): SVGSVGElement {
   // Every animation freezes on its last frame (the "b"). The static values are the first frame
-  // (the sack) for autoplay, so nothing flashes before the timeline starts, or the last frame
-  // otherwise. The separate static "b" group is only shown for reduced motion.
+  // (the sack) for autoplay and "manual", so nothing flashes before the timeline starts, or the
+  // last frame otherwise. The separate static "b" group is only shown for reduced motion.
+  const first = autoplay !== false;
   const frame = (values: string): string => {
     const v = values.split(";");
-    return (autoplay ? v[0] : v[v.length - 1]) ?? "";
+    return (first ? v[0] : v[v.length - 1]) ?? "";
   };
   const markup = MARK.replaceAll("belunMarkHit", hitId)
     .replaceAll('dur="1.3s"', `dur="${dur}s"`)
-    .replaceAll('begin="0s;', autoplay ? 'begin="0s;' : 'begin="')
+    .replaceAll('begin="0s;', autoplay === true ? 'begin="0s;' : 'begin="')
     .replace(/<animate attributeName="opacity"[^>]*\/>/g, "")
     .replace('<g class="belun-mark-rest">', '<g class="belun-mark-rest" opacity="0">')
     .replace('<g opacity="0" class="belun-mark-story">', '<g class="belun-mark-story">')
