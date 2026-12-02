@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.animation.PathInterpolator;
 import android.webkit.WebView;
 import java.util.ArrayList;
 import androidx.activity.EdgeToEdge;
@@ -19,43 +20,49 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
-    /** The longest the splash stays if the web layer never says that it has drawn. */
+    /** The longest the splash waits for the web layer to say that Home is drawn. */
     private static final long SPLASH_CAP_MS = 3000;
-    /** The longest endSplash(Runnable) waits for the splash view before it runs its callback anyway. */
-    private static final long GONE_CAP_MS = 600;
+    /** The splash's fade out (docs/design.md, section 7). */
+    private static final long EXIT_MS = 180;
+    /** The longest the exit waits for the story of the splash icon (900 ms) to reach its end. */
+    private static final long STORY_WAIT_CAP_MS = 1000;
+    /** The longest a ready() call waits for the splash view before it is answered anyway. */
+    private static final long ANSWER_CAP_MS = 600;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable splashCap = this::endSplash;
+    private final Runnable splashCap = this::webDrawn;
+    private final Runnable flushAnswers = this::flushAnswers;
+    /** The splash view, once the splash library has handed it over. */
     private SplashScreenViewProvider splashView;
-    private boolean splashDone;
-    /** The splash view has been taken off the screen. */
-    private boolean splashGone;
-    /** What runs once the splash is off the screen (the web layer's ready() calls). */
-    private final ArrayList<Runnable> whenGone = new ArrayList<>();
-    private final Runnable flushGone = this::flushGone;
+    /** The web layer has drawn Home, or the cap has passed: the splash may go. */
+    private boolean webDrawn;
+    /** The splash is leaving: waiting for the end of its story, fading out, or gone. */
+    private boolean leaving;
+    /** The splash has started to fade out (or is gone). */
+    private boolean fading;
+    /** The web layer's ready() calls, answered when the splash starts to leave. */
+    private final ArrayList<Runnable> answers = new ArrayList<>();
     /** The app's theme as the web layer last said it ("light", "dark" or "system"). */
     private String webTheme = "system";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // The splash is the first frame of the launch story (res/drawable/splash_mark.xml), and the
-        // web layer starts with the same picture in the same place (index.html), so the swap
-        // cannot be seen. The splash view is handed over to the app instead of being dismissed
-        // with the first frame: the WebView draws underneath it (so its frames and
-        // requestAnimationFrame run), and the view is removed without animation when the web
-        // layer calls BelunShell.ready(), or after SPLASH_CAP_MS (3 s) so a broken web layer never
-        // leaves the user on the splash.
+        // The splash plays the launch story natively (res/drawable-v31/splash_mark.xml, Android
+        // 12 and later; the finished "b" still on Android 8 to 11). Its view is handed over to the
+        // app instead of being dismissed with the first frame: the WebView draws underneath it
+        // (so its frames and requestAnimationFrame run; setKeepOnScreenCondition would stop the
+        // app from drawing at all), and the splash leaves when the web layer calls
+        // BelunShell.ready() after Home is drawn, or after SPLASH_CAP_MS (3 s) so a broken web
+        // layer never leaves the user on the splash. It lets the story reach the "b" first, then
+        // fades out in EXIT_MS.
         SplashScreen splash = SplashScreen.installSplashScreen(this);
         registerPlugin(BelunShellPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
         splash.setOnExitAnimationListener(view -> {
-            if (splashDone) {
-                removeSplash(view);
-            } else {
-                splashView = view;
-            }
+            splashView = view;
+            if (webDrawn) leave();
         });
         handler.postDelayed(splashCap, SPLASH_CAP_MS);
 
@@ -92,40 +99,81 @@ public class MainActivity extends BridgeActivity {
         );
     }
 
-    /** Removes the splash at once (no fade, no icon slide). Main thread; safe to call twice. */
-    void endSplash() {
-        splashDone = true;
+    /** Home is drawn (or the cap has passed): the splash may leave. Main thread; safe to call twice. */
+    private void webDrawn() {
+        webDrawn = true;
         handler.removeCallbacks(splashCap);
-        if (splashView != null) {
-            removeSplash(splashView);
-            splashView = null;
+        if (splashView != null) leave();
+    }
+
+    /**
+     * The web layer's ready(): Home is drawn. `answer` runs when the splash starts to fade out, so
+     * the web layer's own fade-in plays as the splash fades; at once if it is fading or gone, and
+     * at most ANSWER_CAP_MS later if the splash library has not handed its view over yet.
+     * Main thread.
+     */
+    void webReady(Runnable answer) {
+        if (fading) {
+            answer.run();
+            return;
+        }
+        answers.add(answer);
+        webDrawn();
+        if (!leaving && splashView == null) {
+            handler.removeCallbacks(flushAnswers);
+            handler.postDelayed(flushAnswers, ANSWER_CAP_MS);
+        }
+    }
+
+    private void flushAnswers() {
+        handler.removeCallbacks(flushAnswers);
+        ArrayList<Runnable> due = new ArrayList<>(answers);
+        answers.clear();
+        for (Runnable r : due) {
+            r.run();
         }
     }
 
     /**
-     * Removes the splash and runs `then` once it is off the screen: at once if it is gone, or
-     * when the splash library hands its view over (it may not have done so yet), at most
-     * GONE_CAP_MS later so the web layer never waits for a view that does not come. The launch
-     * story starts from this moment, so it plays where the user can see it. Main thread.
+     * Starts the exit once: waits for the icon's story to reach its last frame (Android 12 and
+     * later say when it started; the wait is at most STORY_WAIT_CAP_MS), then fades the splash
+     * out. Main thread.
      */
-    void endSplash(Runnable then) {
-        endSplash();
-        if (splashGone) {
-            then.run();
-            return;
+    private void leave() {
+        if (leaving || splashView == null) return;
+        leaving = true;
+        SplashScreenViewProvider view = splashView;
+        long wait = 0;
+        long start = view.getIconAnimationStartMillis();
+        if (start > 0) {
+            long end = start + view.getIconAnimationDurationMillis();
+            wait = Math.max(0, Math.min(STORY_WAIT_CAP_MS, end - System.currentTimeMillis()));
         }
-        whenGone.add(then);
-        handler.removeCallbacks(flushGone);
-        handler.postDelayed(flushGone, GONE_CAP_MS);
+        handler.postDelayed(() -> fadeOut(view), wait);
     }
 
-    private void flushGone() {
-        handler.removeCallbacks(flushGone);
-        ArrayList<Runnable> due = new ArrayList<>(whenGone);
-        whenGone.clear();
-        for (Runnable r : due) {
-            r.run();
+    private void fadeOut(SplashScreenViewProvider view) {
+        // the web layer starts its fade-in of Home's title and cards now (src/lib/intro.ts)
+        fading = true;
+        flushAnswers();
+        View splash = view.getView();
+        View iconView = null;
+        try {
+            iconView = view.getIconView();
+        } catch (RuntimeException e) {
+            // no icon view on this version: the whole splash fades
         }
+        PathInterpolator ease = new PathInterpolator(0.2f, 0.7f, 0.2f, 1f);
+        // the icon may be drawn on a surface of its own (Android 12 and later): fade it too
+        if (iconView != null) {
+            iconView.animate().alpha(0f).setDuration(EXIT_MS).setInterpolator(ease).start();
+        }
+        splash.animate()
+            .alpha(0f)
+            .setDuration(EXIT_MS)
+            .setInterpolator(ease)
+            .withEndAction(() -> removeSplash(view))
+            .start();
     }
 
     /**
@@ -136,10 +184,10 @@ public class MainActivity extends BridgeActivity {
      */
     private void removeSplash(SplashScreenViewProvider view) {
         view.remove();
+        splashView = null;
         EdgeToEdge.enable(this);
         applyBars();
-        splashGone = true;
-        flushGone();
+        flushAnswers();
     }
 
     /** Remembers the app's theme from the web layer ("light", "dark", "system"). Main thread. */
@@ -169,28 +217,9 @@ public class MainActivity extends BridgeActivity {
         bars.setAppearanceLightNavigationBars(!dark);
     }
 
-    /**
-     * How far the middle of the WebView is below the middle of the splash, in dp (CSS px): 0 when
-     * the app is edge to edge, half the difference of the top and bottom padding when Capacitor
-     * pads the window instead (old WebViews). Main thread.
-     */
-    double webOffset() {
-        Bridge bridge = getBridge();
-        WebView web = bridge != null ? bridge.getWebView() : null;
-        if (web == null) return 0;
-        View splash = splashView != null ? splashView.getView() : getWindow().getDecorView();
-        int[] webAt = new int[2];
-        int[] splashAt = new int[2];
-        web.getLocationInWindow(webAt);
-        splash.getLocationInWindow(splashAt);
-        double dy = (webAt[1] + web.getHeight() / 2.0) - (splashAt[1] + splash.getHeight() / 2.0);
-        return dy / getResources().getDisplayMetrics().density;
-    }
-
     @Override
     public void onDestroy() {
-        handler.removeCallbacks(splashCap);
-        handler.removeCallbacks(flushGone);
+        handler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
 }

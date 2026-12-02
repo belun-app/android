@@ -8,8 +8,8 @@ import { prefs } from "../lib/prefs";
 import { el } from "../lib/ui";
 import { customizeButton, hiddenFoot, screen, sectionHead, staggerItems, tile, toolList } from "./parts";
 
-// Home's cards rise one after another the first time Home is shown (under the launch story they
-// wait for its handover, see lib/launch.ts)
+// Home's cards rise one after another the first time Home is shown (on a cold start they wait
+// under the native splash and rise as it fades out, see lib/intro.ts)
 let shown = false;
 
 function body(stagger: boolean): HTMLElement {
@@ -45,7 +45,7 @@ function body(stagger: boolean): HTMLElement {
 }
 
 export function homeScreen(): HTMLElement {
-  // the still "b": the launch overlay tells the story; a tap replays it here
+  // the still "b": the native splash tells the story; a tap replays it here
   const mark = brandMark(30, false, "belunHomeHit");
   const stagger = !shown;
   shown = true;

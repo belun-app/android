@@ -1687,18 +1687,29 @@ a.item:active {
   transform: translate(-50%, 0);
 }
 
-/* ---------- launch (src/lib/launch.ts; the overlay itself is styled in index.html) ---------- */
+/* ---------- intro after the native splash (src/lib/intro.ts) ---------- */
 
-/* the bar's own mark and title appear when the overlay's mark and word have landed on them; the
-   tagline is not part of the story and is there as the overlay fades */
-.launch-brand .appbar .brand .belun-mark,
-.launch-brand .appbar .brand h1 {
-  visibility: hidden;
+/* On a cold start Home's title and tagline fade in and the first cards rise as the splash fades
+   out, 290 ms in all. "intro-wait" holds them on their first frame under the splash. */
+.intro .brand-text {
+  animation: intro-title 240ms var(--ease) backwards;
 }
 
-/* Home's cards wait under the overlay and rise at the handover */
-.launch-cards .stagger > li {
+.intro .stagger > li {
+  animation-duration: 200ms;
+  animation-delay: calc(var(--i, 0) * 10ms);
+}
+
+.intro-wait .brand-text,
+.intro-wait .stagger > li {
   animation-play-state: paused;
+}
+
+@keyframes intro-title {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
 }
 
 /* ---------- motion: transform and opacity only ---------- */

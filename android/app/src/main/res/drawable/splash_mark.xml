@@ -1,41 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The native splash: frame 0 of the launch story (the staff and the raised sack), the first
-     entry of every values list of MARK in src/lib/brand.ts, so the web overlay that replaces it
-     (index.html) shows the same picture in the same place. A 120 dp tile in the middle of the
-     288 dp splash icon, inside the 192 dp circle Android 12+ masks the icon to. No icon
-     background. Shapes are on the mark's 512 grid, scaled by 120 / 512. -->
+<!-- The splash icon on Android 8 to 11, where the splash cannot animate: the finished "b", the
+     last frame of the story in drawable-v31/splash_mark.xml (the same picture Android 12 and
+     later end on). The mark in the ink colour straight on the app's background, no tile, no
+     icon background. Canvas 288 dp with everything inside the 192 dp circle in its middle
+     (the area core-splashscreen and Android 12 keep for an icon without a background). Shapes
+     are on the mark's 512 grid (src/lib/brand.ts), scaled by 0.34 around the middle of the
+     grid. The knot of the sack is left out: at the end it is a speck inside the staff. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="288dp"
     android:height="288dp"
     android:viewportWidth="288"
     android:viewportHeight="288">
     <group
-        android:scaleX="0.234375"
-        android:scaleY="0.234375"
-        android:translateX="84"
-        android:translateY="84">
-        <!-- tile, corner radius 112 of 512 as in the icon -->
-        <path
-            android:fillColor="@color/belun_tile"
-            android:pathData="M112,0L400,0A112,112 0,0 1,512 112L512,400A112,112 0,0 1,400 512L112,512A112,112 0,0 1,0 400L0,112A112,112 0,0 1,112 0Z" />
+        android:scaleX="0.34"
+        android:scaleY="0.34"
+        android:translateX="56.96"
+        android:translateY="56.96">
         <!-- staff -->
         <path
-            android:fillColor="@color/belun_shape"
-            android:pathData="M117 91C118 76 132 65 147 66C162 67 174 81 172 96C165 182 165 318 172 398C173 413 161 427 146 428C131 429 117 418 116 402C109 322 109 178 117 91Z" />
-        <!-- knot of the sack: filled, with a round-joined stroke of the same colour -->
-        <path
-            android:fillColor="@color/belun_shape"
-            android:pathData="M207 120L203 89L166 121L166 150L174 155Z"
-            android:strokeColor="@color/belun_shape"
-            android:strokeLineJoin="round"
-            android:strokeWidth="10" />
-        <!-- sack, hanging beside the staff -->
+            android:fillColor="@color/belun_ink"
+            android:pathData="M118 116C118 101 131 88 146 88C146 88 146 88 146 88C161 88 174 101 174 116C174 200 174 312 174 396C174 411 161 424 146 424C146 424 146 424 146 424C131 424 118 411 118 396C118 312 118 200 118 116Z" />
+        <!-- the sack, become the bowl of the "b" -->
         <group
             android:translateX="300"
-            android:translateY="348">
+            android:translateY="424">
             <path
-                android:fillColor="@color/belun_shape"
-                android:pathData="M-82 -216C-58 -190 -32 -192 2 -192C58 -192 98 -146 98 -92C98 -36 62 0 14 0C4 0 -6 0 -16 0C-66 0 -98 -30 -98 -76C-98 -116 -94 -156 -116 -182C-105 -193 -93 -205 -82 -216Z" />
+                android:fillColor="@color/belun_ink"
+                android:fillType="evenOdd"
+                android:pathData="M-97 -174C-79 -191 -55 -200 -30 -200C37 -200 85 -135 66 -71C54 -32 19 -4 -21 0C-30 0 -38 0 -47 -1C-80 -7 -109 -29 -122 -61C-134 -88 -133 -119 -119 -145C-114 -156 -106 -166 -97 -174ZM-30 -148C-3 -148 18 -127 18 -100C18 -73 -3 -52 -30 -52C-57 -52 -78 -73 -78 -100C-78 -127 -57 -148 -30 -148Z" />
         </group>
     </group>
 </vector>

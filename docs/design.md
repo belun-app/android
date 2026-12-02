@@ -7,7 +7,8 @@ components, motion), `src/lib/icons.ts`, `src/screens/`; strings and languages i
 are specified in `docs/spec-v0.2.md`. Where the two differ, this note wins: the owner's v0.2
 test changed the navigation of the spec's section 4 (no category grid, Recent row or category
 switches on Home; a Catalogue tab instead) and the "Why Belun" text of its section 3.4 (the
-owner's words, without the logo paragraph and its mark).
+owner's words, without the logo paragraph and its mark), and the launch of its section 1 (the
+story moved from the web layer into the native splash, see section 7).
 
 ## 1. Principles
 
@@ -24,7 +25,8 @@ owner's words, without the logo paragraph and its mark).
    shown or hidden.
 5. **Fast and quiet motion.** Up to 220 ms, transform and opacity only, off with reduced motion.
    Two deliberate exceptions, because each runs once and never stands between the user and a
-   tool: the launch story (1.4 s, once per cold start) and the mascot's greeting on About.
+   tool: the launch story in the native splash (0.9 s, while the app starts) and the mascot's
+   greeting on About.
 
 ## 2. Information architecture
 
@@ -208,18 +210,20 @@ Easing for everything that moves: `cubic-bezier(0.2, 0.7, 0.2, 1)`. Only `transf
 | Open a screen | fade in, slide 24 px from the right | 200 ms |
 | Go back | fade in, slide 24 px from the left | 200 ms |
 | Switch a tab | fade in, rise 8 px; the tab's pill grows from the centre | 160 ms, pill 200 ms |
-| Launch, entering Catalogue or a category | cards rise 10 px one after another (on a cold start from the handover at 1100 ms) | 220 ms, 22 ms apart |
+| Entering Catalogue or a category, Home's first show | cards rise 10 px one after another | 220 ms, 22 ms apart |
 | Press | card 0.97, chip 0.95, icon button 0.88 | 120 ms |
 | Copy | icon becomes a tick with a pop, label "Copied" for 1.5 s, the copied card blinks, a light haptic tap | 320 ms, blink 450 ms |
 | Favourite | the star fills and pops; toast | 320 ms |
 | Switch | the thumb slides | 180 ms |
 | Reorder | the two cards slide to their new places | 200 ms |
-| Launch story | the sack falls and becomes the "b", "Belun Tools" comes up, both move into Home's bar; once per cold start, Home only, a tap skips it; it starts only once the native splash is off the screen, and a 2.5 s watchdog removes the overlay whatever happens (`src/lib/launch.ts`) | 1.1 s story, 1.4 s in all |
+| Launch story | the native splash icon: the sack falls, leans on the staff and becomes the "b" (an AnimatedVectorDrawable built from the mark's SMIL keyframes, `res/drawable-v31/splash_mark.xml`, played by the system while the WebView starts; Android 8 to 11 show the finished "b" still). The splash stays until Home is drawn (at most 3 s), lets the story reach the "b" and fades out | 900 ms story, 180 ms fade |
+| Launch intro | as the splash fades: Home's title and tagline fade in (rise 4 px), the first cards rise; once per cold start, Home only, nothing after a reload (`src/lib/intro.ts`) | title 240 ms, cards 200 ms 10 ms apart, 290 ms in all |
 | Brand mark | the still "b" in Home's bar; a tap replays the story | 1.3 s |
 | Mascot | one greeting per visit of About (wave, two taps of the staff), a tap replays it, stops on leaving | 3.8 s |
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): screens change at once, no stagger, no
-pops, no reorder slide; no launch overlay; the mark is the still "b"; Belun stands at rest;
+pops, no reorder slide; no launch intro (the splash's story is the system's: with Android's
+animations off it shows the finished "b"); the mark is the still "b"; Belun stands at rest;
 the burn-in gradient stands still. Nothing depends on an animation to be
 understood.
 

@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launch story as the Android 12+ splash icon: the sack falls, leans on the staff and
+     becomes the lowercase "b". A native AnimatedVectorDrawable, so the system plays it on its
+     own render thread while the WebView starts; nothing of it runs in the web layer.
+
+     Drawing and timeline are the site's mark (BrandMark.astro, the same SMIL as src/lib/brand.ts)
+     played in 900 ms instead of 1.3 s: every path morph uses the SMIL keyframes as they are
+     (their command sequences already match, so Android can morph them), the fall, the lean and
+     the squash are the same nested translate, rotate and scale groups, and every SMIL keySpline
+     is the pathInterpolator of its step. A step that holds a value is a startOffset.
+
+       0-69      everything still (the first frame: staff tilted, sack raised by the knot)
+       69-242    the knot draws into the staff
+       139-416    the sack falls 76 units
+       242-900    the staff straightens
+       242-727    the sack takes the shape of the bowl of the "b"
+       332-692    it leans on the staff (-8 degrees) and back
+       416-596    it squashes on landing (1.06 x 0.9) and recovers
+       727-900    the hole of the "b" opens
+
+     The last frame is the finished "b" that drawable/splash_mark.xml shows still on Android 8
+     to 11. Colours: the ink colour on the app's background (values and values-night
+     splash.xml), no tile, no icon background. Canvas 288 dp with everything inside the 192 dp
+     circle in its middle (Android 12 icon without a background); the 512 grid is scaled by
+     0.34 around its middle. windowSplashScreenAnimationDuration (styles.xml) is 900 too. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="288dp"
+            android:height="288dp"
+            android:viewportWidth="288"
+            android:viewportHeight="288">
+            <group
+                android:scaleX="0.34"
+                android:scaleY="0.34"
+                android:translateX="56.96"
+                android:translateY="56.96">
+                <path
+                    android:name="staff"
+                    android:fillColor="@color/belun_ink"
+                    android:pathData="M117 91C118 76 132 65 147 66C147 66 147 66 147 66C162 67 174 81 172 96C165 182 165 318 172 398C173 413 161 427 146 428C146 428 146 428 146 428C131 429 117 418 116 402C109 322 109 178 117 91Z" />
+                <!-- the knot: filled, with a round-joined stroke of the same colour -->
+                <path
+                    android:name="knot"
+                    android:fillColor="@color/belun_ink"
+                    android:pathData="M207 120L203 89L166 121L166 150L174 155Z"
+                    android:strokeColor="@color/belun_ink"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="10" />
+                <!-- the sack: its origin is the middle of its bottom edge, where it lands -->
+                <group
+                    android:name="fall"
+                    android:translateX="300"
+                    android:translateY="348">
+                    <group android:name="lean">
+                        <group android:name="squash">
+                            <path
+                                android:name="sack"
+                                android:fillColor="@color/belun_ink"
+                                android:fillType="evenOdd"
+                                android:pathData="M-82 -216C-58 -190 -32 -192 2 -192C58 -192 98 -146 98 -92C98 -36 62 0 14 0C4 0 -6 0 -16 0C-66 0 -98 -30 -98 -76C-98 -116 -94 -156 -116 -182C-105 -193 -93 -205 -82 -216ZM0 -96C0 -96 0 -96 0 -96C0 -96 0 -96 0 -96C0 -96 0 -96 0 -96C0 -96 0 -96 0 -96Z" />
+                        </group>
+                    </group>
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="staff">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="pathData"
+                    android:valueType="pathType"
+                    android:valueFrom="M117 91C118 76 132 65 147 66C147 66 147 66 147 66C162 67 174 81 172 96C165 182 165 318 172 398C173 413 161 427 146 428C146 428 146 428 146 428C131 429 117 418 116 402C109 322 109 178 117 91Z"
+                    android:valueTo="M118 116C118 101 131 88 146 88C146 88 146 88 146 88C161 88 174 101 174 116C174 200 174 312 174 396C174 411 161 424 146 424C146 424 146 424 146 424C131 424 118 411 118 396C118 312 118 200 118 116Z"
+                    android:startOffset="242"
+                    android:duration="658">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0.45"
+                            android:controlY1="0"
+                            android:controlX2="0.25"
+                            android:controlY2="1" />
+                    </aapt:attr>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="knot">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="pathData"
+                    android:valueType="pathType"
+                    android:valueFrom="M207 120L203 89L166 121L166 150L174 155Z"
+                    android:valueTo="M148 116L148 116L146 120L146 128L148 130Z"
+                    android:startOffset="69"
+                    android:duration="173">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0.5"
+                            android:controlY1="0"
+                            android:controlX2="0.4"
+                            android:controlY2="1" />
+                    </aapt:attr>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="fall">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:valueType="floatType"
+                    android:valueFrom="348"
+                    android:valueTo="424"
+                    android:startOffset="139"
+                    android:duration="277">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0.5"
+                            android:controlY1="0"
+                            android:controlX2="1"
+                            android:controlY2="0.75" />
+                    </aapt:attr>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="lean">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueType="floatType"
+                    android:valueFrom="0"
+                    android:valueTo="-8"
+                    android:startOffset="332"
+                    android:duration="236">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0.4"
+                            android:controlY1="0"
+                            android:controlX2="0.3"
+                            android:controlY2="1" />
+                    </aapt:attr>
+                </objectAnimator>
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueType="floatType"
+                    android:valueFrom="-8"
+                    android:valueTo="0"
+                    android:startOffset="568"
+                    android:duration="124">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0.4"
+                            android:controlY1="0"
+                            android:controlX2="0.4"
+                            android:controlY2="1" />
+                    </aapt:attr>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="squash">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueType="floatType"
+                    android:valueFrom="1"
+                    android:valueTo="1.06"
+                    android:startOffset="416"
+                    android:duration="55">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0"
+                            android:controlY1="0"
+                            android:controlX2="0.3"
+                            android:controlY2="1" />
+                    </aapt:attr>
+                </objectAnimator>
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueType="floatType"
+                    android:valueFrom="1"
+                    android:valueTo="0.9"
+                    android:startOffset="416"
+                    android:duration="55">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0"
+                            android:controlY1="0"
+                            android:controlX2="0.3"
+                            android:controlY2="1" />
+                    </aapt:attr>
+                </objectAnimator>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueType="floatType"
+                    android:valueFrom="1.06"
+                    android:valueTo="1"
+                    android:startOffset="471"
+                    android:duration="125">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0.4"
+                            android:controlY1="0"
+                            android:controlX2="0.6"
+                            android:controlY2="1" />
+                    </aapt:attr>
+                </objectAnimator>
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueType="floatType"
+                    android:valueFrom="0.9"
+                    android:valueTo="1"
+                    android:startOffset="471"
+                    android:duration="125">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0.4"
+                            android:controlY1="0"
+                            android:controlX2="0.6"
+                            android:controlY2="1" />
+                    </aapt:attr>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="sack">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="pathData"
+                    android:valueType="pathType"
+                    android:valueFrom="M-82 -216C-58 -190 -32 -192 2 -192C58 -192 98 -146 98 -92C98 -36 62 0 14 0C4 0 -6 0 -16 0C-66 0 -98 -30 -98 -76C-98 -116 -94 -156 -116 -182C-105 -193 -93 -205 -82 -216ZM0 -96C0 -96 0 -96 0 -96C0 -96 0 -96 0 -96C0 -96 0 -96 0 -96C0 -96 0 -96 0 -96Z"
+                    android:valueTo="M-97 -174C-79 -191 -55 -200 -30 -200C37 -200 85 -135 66 -71C54 -32 19 -4 -21 0C-30 0 -38 0 -47 -1C-80 -7 -109 -29 -122 -61C-134 -88 -133 -119 -119 -145C-114 -156 -106 -166 -97 -174ZM-30 -100C-30 -100 -30 -100 -30 -100C-30 -100 -30 -100 -30 -100C-30 -100 -30 -100 -30 -100C-30 -100 -30 -100 -30 -100Z"
+                    android:startOffset="242"
+                    android:duration="485">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0.45"
+                            android:controlY1="0"
+                            android:controlX2="0.7"
+                            android:controlY2="0.75" />
+                    </aapt:attr>
+                </objectAnimator>
+                <objectAnimator
+                    android:propertyName="pathData"
+                    android:valueType="pathType"
+                    android:valueFrom="M-97 -174C-79 -191 -55 -200 -30 -200C37 -200 85 -135 66 -71C54 -32 19 -4 -21 0C-30 0 -38 0 -47 -1C-80 -7 -109 -29 -122 -61C-134 -88 -133 -119 -119 -145C-114 -156 -106 -166 -97 -174ZM-30 -100C-30 -100 -30 -100 -30 -100C-30 -100 -30 -100 -30 -100C-30 -100 -30 -100 -30 -100C-30 -100 -30 -100 -30 -100Z"
+                    android:valueTo="M-97 -174C-79 -191 -55 -200 -30 -200C37 -200 85 -135 66 -71C54 -32 19 -4 -21 0C-30 0 -38 0 -47 -1C-80 -7 -109 -29 -122 -61C-134 -88 -133 -119 -119 -145C-114 -156 -106 -166 -97 -174ZM-30 -148C-3 -148 18 -127 18 -100C18 -73 -3 -52 -30 -52C-57 -52 -78 -73 -78 -100C-78 -127 -57 -148 -30 -148Z"
+                    android:startOffset="727"
+                    android:duration="173">
+                    <aapt:attr name="android:interpolator">
+                        <pathInterpolator
+                            android:controlX1="0.3"
+                            android:controlY1="0.4"
+                            android:controlX2="0.25"
+                            android:controlY2="1" />
+                    </aapt:attr>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

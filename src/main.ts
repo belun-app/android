@@ -4,8 +4,9 @@ import "./styles.css";
 import { applyDocumentLocale, type Key, t } from "./i18n";
 import { categoryById, toolById, toolsOf } from "./lib/catalog";
 import { icon, type IconName } from "./lib/icons";
-import { launch } from "./lib/launch";
+import { intro } from "./lib/intro";
 import { current, type Motion, type Route, routeKey, start, tab, type TabName } from "./lib/router";
+import { shellReady } from "./lib/shell";
 import { applyTheme } from "./lib/theme";
 import { el } from "./lib/ui";
 import { aboutScreen } from "./screens/about";
@@ -111,10 +112,11 @@ window.addEventListener("resize", () => {
 
 start(render);
 
-// The launch story plays over Home, which is already drawn under it (src/lib/launch.ts). If
-// anything goes wrong there, the overlay goes away: nothing depends on the story.
+// The native splash plays the launch story and leaves once Home is drawn; Home's title and cards
+// then fade in (src/lib/intro.ts). If anything goes wrong there, the splash is still told to go.
 try {
-  launch(current().name === "home");
+  intro(current().name === "home");
 } catch {
-  document.getElementById("launch")?.remove();
+  root.classList.remove("intro", "intro-wait");
+  void shellReady();
 }

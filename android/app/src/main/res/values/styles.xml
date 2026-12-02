@@ -23,12 +23,15 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 
-    <!-- The native splash (androidx.core:core-splashscreen): the first frame of the launch story
-         on the app's background. MainActivity keeps it until the web layer has drawn the same
-         picture (src/lib/launch.ts), at most 3 s. -->
+    <!-- The native splash (androidx.core:core-splashscreen) on the app's background. Android 12
+         and later play the launch story here (drawable-v31/splash_mark.xml, 900 ms, the same
+         duration below); Android 8 to 11 show the finished "b" still (drawable/splash_mark.xml).
+         MainActivity keeps the splash until the web layer has drawn Home (at most 3 s), lets the
+         story finish and fades it out in 180 ms. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/belun_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+        <item name="windowSplashScreenAnimationDuration">900</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
