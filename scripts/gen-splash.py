@@ -91,6 +91,8 @@ FALL_X, FALL_Y0, FALL_Y1 = 300, 348, 424
 # The finished "b" on the grid: staff x 118 to 174, y 88 to 424; bowl a ring around (270, 324),
 # radius 100 (hole 48). Its right edge, its top and its baseline:
 B_LEFT, B_RIGHT, B_TOP, B_BASE = 118.0, 370.0, 88.0, 424.0
+# the mark in the finished wordmark, relative to the letters (1.0 = staff as tall as "l")
+MARK_BOOST = 1.3
 STAFF_W = 56.0
 
 # (target, property, from, to, SMIL keyTime of the start, keyTime of the end, keySpline)
@@ -486,22 +488,28 @@ def main() -> None:
     pen_b_grid = B_RIGHT + b_rsb * g - font["hmtx"][cmap[ord("b")]][0] * g
 
     def lockup(sf: float):
-        """The finished wordmark at `sf` dp per grid unit, centred: the "b" group's scale and
-        translation, the words' path data and the ink's farthest point from the middle."""
-        # horizontal: centre the ink from the staff's left edge to the last letter's right edge
-        _, right_grid = layout_word(font, g, pen_b_grid, B_BASE)
-        mid_x = (B_LEFT + right_grid) / 2
-        mid_y = (B_TOP + B_BASE) / 2  # 256: the ascender to baseline box
-        k = g * sf
-        ox = CX + sf * (pen_b_grid - mid_x)
-        base = CY + sf * (B_BASE - mid_y)
-        d, right = layout_word(font, k, ox, base)
-        b_scale = sf / STORY_SCALE
-        # the "b" group scales around the middle of the canvas; the grid point (256, 256) sits
-        # there during the story and goes to:
-        b_tx = sf * (256 - mid_x)
-        b_ty = sf * (256 - mid_y)
-        return b_scale, b_tx, b_ty, d, (CX + sf * (B_LEFT - mid_x), right)
+        """The finished wordmark at `sf` dp per grid unit for the letters, centred: the "b" group's
+        scale and translation, the words' path data and the ink's left and right edges. The mark is
+        MARK_BOOST times the letters' scale (owner, 2026-12-02: the logo 30% larger than the text),
+        standing on the same baseline."""
+        k = g * sf  # dp per font unit for the letters
+        sm = sf * MARK_BOOST  # dp per grid unit for the mark
+        b_w = (B_RIGHT - B_LEFT) * sm
+        b_h = (B_BASE - B_TOP) * sm
+        # the pen of Roboto's (invisible) "b" so that "e" follows the mark's right edge at the
+        # font's own spacing; first with the mark's left edge at 0, then centre the whole ink
+        pen0 = b_w + b_rsb * k - font["hmtx"][cmap[ord("b")]][0] * k
+        _, right0 = layout_word(font, k, pen0, 0.0)
+        width = right0  # ink from 0 (mark's left edge) to the last letter's right edge
+        left = CX - width / 2
+        base = CY + b_h / 2  # the mark is the tallest ink; nothing descends below the baseline
+        d, right = layout_word(font, k, left + pen0, base)
+        b_scale = sm / STORY_SCALE
+        # the "b" group scales around the middle of the canvas, where the grid point (256, 256)
+        # sits during the story: grid x maps to CX + sm * (x - 256) + b_tx
+        b_tx = left - CX - sm * (B_LEFT - 256)
+        b_ty = base - CY - sm * (B_BASE - 256)
+        return b_scale, b_tx, b_ty, d, (left, right)
 
     def word_points(d: str, dx: float):
         return [(x + dx, y) for x, y in sample_points(parse_path(d), 6)]
@@ -537,7 +545,7 @@ def main() -> None:
 
     # the size: as large as the finished wordmark (TARGET_R) and the frames of the slide
     # (VISIBLE_R) allow
-    lo, hi = 0.01, 0.34
+    lo, hi = 0.01, 0.34 / MARK_BOOST
     for _ in range(24):
         sf = (lo + hi) / 2
         wb, ww, final, _ = worst(sf)
